@@ -56,7 +56,7 @@ function feedCal(){const t=today(),skyOn=!(settings().offSec||[]).includes('sky'
 function feedView(){
   const all=feedDays(),nm=loveDoc().mem.length,st=pageStreak();
   const habs=routines().flatMap(([,,items])=>items).concat(WEEKLY.map(([h,e,l])=>[h,e,l]));
-  $('v-feed').innerHTML=`<div class="top"><h1>دفتر من</h1><div style="display:flex;gap:6px"><button class="btn sm" id="pdfOut" aria-label="خروجی PDF از روزهای نمایش‌داده‌شده">📄 PDF</button><button class="btn sm" id="copyAll" aria-label="کپی متن همه‌ی روزها">📋 کپی</button></div></div>
+  $('v-feed').innerHTML=`<div class="top"><h1>📖 دفتر من</h1><div style="display:flex;gap:6px"><button class="btn sm" id="pdfOut" aria-label="خروجی PDF از روزهای نمایش‌داده‌شده">📄 PDF</button><button class="btn sm" id="copyAll" aria-label="کپی متن همه‌ی روزها">📋 کپی</button></div></div>
   <p class="note" style="margin:-4px 0 14px">همه‌ی نوشته‌ها و حال‌هایت</p>
   <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button></div>
   <div class="pills"><span>🔥 <b>${fa(st)}</b> روز پشت سر هم</span><span>📅 <b>${fa(all.length)}</b> روز ثبت‌شده</span>${nm?`<button data-love="mem">📦 <b>${fa(nm)}</b> خاطره</button>`:''}</div>

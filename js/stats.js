@@ -88,7 +88,7 @@ function statsView(){
   let d=new Date(now);d.setDate(d.getDate()-calOff*31-tp.day-3);for(let g=0;g<80;g++){const p=pparts(d);if(p.year===y&&p.month===m&&p.day===1)break;d.setDate(d.getDate()+1)}
   const first=new Date(d),days=[];while(pparts(d).month===m){days.push(keyOf(d));d.setDate(d.getDate()+1)}
   const avg=days.map(k=>dm.get(k)).filter(Boolean);
-  $('v-stats').innerHTML=`<div class="top"><h1>آمار</h1><button class="btn sm" id="goSet">⚙️ تنظیمات</button></div>
+  $('v-stats').innerHTML=`<div class="top"><h1>📊 آمار</h1><button class="btn sm" id="goSet">⚙️ تنظیمات</button></div>
   ${weekReport(dm)}
   <div class="card"><div class="mhead"><button class="rnd" id="cNext" aria-label="ماه بعد" ${calOff===0?'disabled':''}>›</button><b>${first.toLocaleDateString('fa-IR-u-ca-persian',{month:'long',year:'numeric'})}</b><button class="rnd" id="cPrev" aria-label="ماه قبل">‹</button></div>
   <div class="cal">${['ش','ی','د','س','چ','پ','ج'].map(w=>`<span class="wd">${w}</span>`).join('')}${'<span></span>'.repeat((first.getDay()+1)%7)}${days.map(k=>{const v=dm.get(k);return`<button data-k="${k}" class="${k===t?'t':''}" ${k>t?'disabled':''} style="${v?`background:var(${MOODS[Math.round(v)][1]});color:#fff;font-weight:800`:''}" aria-label="${fmt(k,{day:'numeric',month:'long'})}${v?' · '+MOODS[Math.round(v)][0]:''}">${fa(pparts(dateOf(k)).day)}</button>`}).join('')}</div>

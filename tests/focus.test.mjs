@@ -24,3 +24,6 @@ test('چاکرا: عنوان بدون مانترا و اسم رنگ؛ مانتر
   const x=a.json("chakT({h:'mantra',l:'مدیتیشن + مانترای گلو: HAM (هَم)',n:'💙 چاکرای گلو · رنگ آبی\\n۵ دقیقه'})");assert.equal(x.l,'مدیتیشن: تعادل در چاکرای گلو');assert.equal(x.n,'مانترا: HAM (هَم)\n۵ دقیقه');assert.equal(a.json("chakT({h:'mantra',l:'متن خودم',n:''})").l,'متن خودم')});
 test('امروز: ترتیب بخش‌ها از سلام صبح تا مرور شب',()=>{const a=load();a.run('todayView()');const h=a.els['v-today'].innerHTML,P=['class="hello"','card hero','card checkin','sec-grat','sec-sky','sec-tasks','sec-water','acc chak','sec-plan','card lsec','sec-night'].map(x=>h.indexOf(x));
   assert.ok(P.every((x,i)=>x>=0&&(!i||x>P[i-1])),P.join())});
+test('هر ایموجی رابط کاربری تصویر خودش را دارد',async()=>{const fs=await import('fs'),a=load(),seg=new Intl.Segmenter('fa',{granularity:'grapheme'}),miss=new Set();
+  for(const f of ['index.html','copy.fa.js',...fs.readdirSync('js').map(x=>'js/'+x)])for(const{segment:s}of seg.segment(fs.readFileSync(f,'utf8')))if(/\p{Extended_Pictographic}/u.test(s)&&(!fs.existsSync(a.run(`ejSrc(${JSON.stringify(s)})`))||!a.run(`EJRE.lastIndex=0;EJRE.test(${JSON.stringify(s)})`)))miss.add(s);
+  assert.deepEqual([...miss],[])});
