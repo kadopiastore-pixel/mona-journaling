@@ -27,3 +27,5 @@ test('امروز: ترتیب بخش‌ها از سلام صبح تا مرور ش
 test('هر ایموجی رابط کاربری تصویر خودش را دارد',async()=>{const fs=await import('fs'),a=load(),seg=new Intl.Segmenter('fa',{granularity:'grapheme'}),miss=new Set();
   for(const f of ['index.html','copy.fa.js',...fs.readdirSync('js').map(x=>'js/'+x)])for(const{segment:s}of seg.segment(fs.readFileSync(f,'utf8')))if(/\p{Extended_Pictographic}/u.test(s)&&(!(p=>p.startsWith('data:')||fs.existsSync(p))(a.run(`ejSrc(${JSON.stringify(s)})`))||!a.run(`EJRE.lastIndex=0;EJRE.test(${JSON.stringify(s)})`)))miss.add(s);
   assert.deepEqual([...miss],[])});
+test('پیام نبودن برنامه: بسته می‌شود، برنمی‌گردد و با ورود برنامه می‌رود',async()=>{const a=load({'daylio-mona':JSON.stringify([['d-2026-12-01',{note:'x'}]])});assert.equal(a.run('LEGACY'),true);assert.ok(a.run('legacyCard()').includes('lgHide'));a.run('setSettings({lgOff:2})');
+  const b=load({'daylio-mona':a.st['daylio-mona']});assert.equal(b.run('legacyCard()'),'');assert.equal(b.run('LEGACY'),true);assert.equal(b.run("dayDoc('2026-12-01').note"),'x')});

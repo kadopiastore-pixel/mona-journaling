@@ -169,7 +169,7 @@ async function importFile(f){let j;try{j=JSON.parse(await f.text())}catch(e){thr
   if(!n&&bad)throw 0;
   const keep=new Map(docs);set.forEach(([id,v])=>docs.set(id,v));if(!saveLocal()){docs=new DocMap(keep);DocMap.ver++;saveLocal();return'جای ذخیره‌سازی کافی نیست؛ چیزی وارد نشد.'}
   let ph=0;for(const[id,u]of Object.entries(j.photos||{}))if(/^ph\w{4,40}$/.test(id)&&okPhoto(u))try{await phPut(id,u);ph++}catch(e){break}
-  loadPack();return`✓ ${fa(n)} مورد${ph?' و '+fa(ph)+' عکس':''} از فایل پشتیبان برگشت.${bad?' '+fa(bad)+' مورد خراب کنار گذاشته شد.':''}`}
+  loadPack();return`✓ ${fa(n)} مورد${ph?' و '+fa(ph)+' عکس':''} از فایل پشتیبان برگشت.${bad?' '+fa(bad)+' مورد خراب کنار گذاشته شد.':''}${LEGACY?' برنامه‌ات داخل این فایل نبود.':''}`}
 $('restoreFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const m=await importFile(f);applyTheme();gate();show(view);toast(m)}catch(e){toast('فایل باز نشد. فایل ‎.json‎ را انتخاب کن.')}});
 $('v-stats').addEventListener('click',ev=>{const b=ev.target.closest('[data-rest]');if(b){restoreTrash(b.dataset.rest);loadPack();accState.set=true;rerender()}});

@@ -3,9 +3,9 @@ let ob=null,legacySkip=false;
 const W=$('welcome');
 const obShow=html=>{W.innerHTML=`<div class="ob">${html}</div>`;W.hidden=false;W.scrollTop=0;setInert(true);const h=W.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 const obHide=()=>{W.hidden=true;W.innerHTML='';if($('lock').hidden)setInert(false)};
-const legacyMsg=()=>{legacySkip=false;if(sheet)closeSheet();gate();toast('اول فایل برنامه‌ات را وارد کن.')};
+const legacyMsg=()=>{if(sheet)closeSheet();legacyGate();toast('اول فایل برنامه‌ات را وارد کن.')};
 /* اگر هنوز برنامه‌ای در کار نیست، صفحه‌ی شروع یا صفحه‌ی ورود از نسخه‌ی قبلی را نشان می‌دهد */
-function gate(){if(LEGACY)return legacySkip?obHide():legacyGate();if(!docs.has('pack')){if(!ob)ob={step:0,name:'',goals:new Set(),wake:'07:30',bed:'23:30',pick:null,rem:true};return obStep()}obHide()}
+function gate(){if(LEGACY)return legacySkip||settings().lgOff?obHide():legacyGate();if(!docs.has('pack')){if(!ob)ob={step:0,name:'',goals:new Set(),wake:'07:30',bed:'23:30',pick:null,rem:true};return obStep()}obHide()}
 
 function legacyGate(arm){const days=feedDays().length;
   obShow(`<img class="obi" src="icons/icon.svg" alt=""><h1>اپ به‌روز شد</h1><p class="obp">${days?`${fa(days)} روز نوشته و ثبتت سر جایش است.`:'ثبت‌هایت سر جایشان هستند.'} فایل برنامه‌ات را یک بار وارد کن تا همه‌چیز مثل قبل شود.</p>
@@ -44,7 +44,7 @@ function obFinish(){const L=obItems().filter(x=>ob.pick.has(x.h)),p=buildPack({i
 W.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='lgFile'||b.id==='obFile')return $('restoreFile').click();
   if(b.id==='lgBack')return doBackup();
-  if(b.id==='lgSkip'){legacySkip=true;obHide();return toast('بعداً از «آمار» واردش کن.')}
+  if(b.id==='lgSkip'){legacySkip=true;setSettings({lgOff:1});obHide();return toast('بعداً از «آمار» واردش کن.')}
   if(b.id==='lgNew'){if(b.dataset.arm||b.textContent.startsWith('مطمئنم')){ob={step:1,name:settings().name||'',goals:new Set(),wake:'07:30',bed:'23:30',pick:null,rem:true,legacy:true};return obStep()}return legacyGate(true)}
   if(b.dataset.goal){const g=b.dataset.goal;ob.goals.has(g)?ob.goals.delete(g):ob.goals.add(g);ob.pick=null;b.classList.toggle('on');b.setAttribute('aria-pressed',ob.goals.has(g));return}
   if(b.dataset.ob){if($('obName'))ob.name=$('obName').value.trim();if($('obW')){ob.wake=$('obW').value||ob.wake;ob.bed=$('obB').value||ob.bed}if(ob.legacy&&b.dataset.ob==='0'){ob=null;return legacyGate()}ob.step=+b.dataset.ob;return obStep()}

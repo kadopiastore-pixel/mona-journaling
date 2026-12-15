@@ -40,7 +40,7 @@ function mealCard(k,plan){const L=plan.filter(x=>x.mk||x.c==='food'&&!/زنجب�
   return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ غذای ${k===today()?'امروز':'این روز'}</b><small>${nx?`بعدی: ${esc(fill(nx.l,k))}`:fa(L.length)+' مورد'}</small></div><span class="chev" aria-hidden="true"></span></summary>
    <ul class="ml">${L.map(x=>`<li><span class="tm">${faT(x.t)}</span><span>${x.e}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button></li>`).join('')}</ul></details>`}
 /* نوشته‌های قدیمی هست ولی فایل برنامه هنوز وارد نشده */
-const legacyCard=()=>LEGACY?'<div class="card install"><span style="font-size:24px">🍽️</span><p><b>برنامه و غذاهایت وارد نشده</b></p><button class="btn sm" id="lgPlan">وارد کردن</button></div>':'';
+const legacyCard=()=>LEGACY&&settings().lgOff!==2?'<div class="card install"><span style="font-size:24px">🍽️</span><p><b>برنامه‌ات هنوز وارد نشده</b><small>فایل «همه‌چیز با هم» را انتخاب کن.</small></p><button class="btn sm" id="lgPlan">وارد کردن</button><button class="btn sm" id="lgHide" aria-label="بستن این پیام">×</button></div>':'';
 function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,past=isT?Math.max(plan.findIndex(x=>x.id===nowId),0):0,list=planAll?plan:plan.slice(past);
   const doneN=plan.filter(isOn).length;
   return`<div class="card sec-plan"><h2>🗓️ ${isT?'برنامه‌ی امروز':'برنامه‌ی این روز'} <small>${fa(doneN)} از ${fa(plan.length)} انجام شد</small></h2>
@@ -115,6 +115,7 @@ $('v-today').addEventListener('click',ev=>{
   if(b.id==='doInstall'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;rerender()});return}
   if(b.id==='ciOpen'){ciOpen=cur;return rerender()}
   if(b.id==='ciClose'){ciOpen=null;return rerender()}
+  if(b.id==='lgHide'){setSettings({lgOff:2});toast('بعداً از «آمار» واردش کن.');return rerender()}
   if(b.id==='lgPlan')return $('restoreFile').click();
   if(b.id==='addWarm'){setSettings({warm:true});return rerender()}
   if(b.id==='gingerCup'){d.habits.ginger=!d.habits.ginger;saveDay(cur,d);return rerender()}
