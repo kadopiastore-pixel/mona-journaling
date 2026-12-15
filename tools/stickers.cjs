@@ -1,5 +1,5 @@
 // استیکرهای خود روزنگار: خورشید (حال)، ماه (خواب)، قلب (بین ما). اجرا: node tools/stickers.cjs
-const fs=require('fs'),path=require('path');process.chdir(path.join(__dirname,'..'));fs.mkdirSync('icons/st',{recursive:true});
+const fs=require('fs'),path=require('path');process.chdir(path.join(__dirname,'..'));const ST={};
 const INK='#3a2a4d';
 /* چهره: eyes و mouth بر اساس حال ۱ تا ۵؛ cx,cy مرکز صورت */
 const eye={open:(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.6" fill="${INK}"/><circle cx="${x+1.3}" cy="${y-1.7}" r="1.4" fill="#fff"/>`,
@@ -16,7 +16,7 @@ const face=(x,y,e,m,blush='#ff8f7a')=>`<g opacity=".38" fill="${blush}"><ellipse
 const mix=(h,w,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)+w*k).toString(16).padStart(2,'0')).join('');
 const shade=t=>{const c=[];const out=t.replace(/fill="(#[0-9a-f]{6})"/g,(_,h)=>{if(h===INK||h==='#ffffff')return _;let i=c.indexOf(h);if(i<0)i=c.push(h)-1;return`fill="url(#g${i})"`});
   return[`<defs>${c.map((h,i)=>`<linearGradient id="g${i}" x1=".25" y1="0" x2=".7" y2="1"><stop stop-color="${mix(h,255,.34)}"/><stop offset=".5" stop-color="${h}"/><stop offset="1" stop-color="${mix(h,60,.2)}"/></linearGradient>`).join('')}</defs>`,out]};
-const save=(n,flat,top='')=>{const[defs,shape]=shade(flat);return fs.writeFileSync(`icons/st/${n}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><style>.l{fill:none;stroke:${INK};stroke-width:3;stroke-linecap:round;stroke-linejoin:round}</style>${defs}<g fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${shape.replace(/ (fill|stroke|stroke-width|opacity)="[^"]*"/g,'')}</g>${shape}${top}</svg>\n`)};
+const save=(n,flat,top='')=>{const[defs,shape]=shade(flat);ST[n]='data:image/svg+xml,'+(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><style>.l{fill:none;stroke:${INK};stroke-width:3;stroke-linecap:round;stroke-linejoin:round}</style>${defs}<g fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${shape.replace(/ (fill|stroke|stroke-width|opacity)="[^"]*"/g,'')}</g>${shape}${top}</svg>`).replace(/"/g,"'").replace(/[#%<>]/g,encodeURIComponent)};
 const rays=(n,r1,r2,c,w=6)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n-Math.PI/2,f=v=>v.toFixed(1);return`<path d="M${f(48+r1*Math.cos(a))} ${f(48+r1*Math.sin(a))}L${f(48+r2*Math.cos(a))} ${f(48+r2*Math.sin(a))}" stroke="${c}" stroke-width="${w}"/>`}).join('').replace(/\/>/g,' stroke-linecap="round"/>');
 const sun=(r,c)=>`<circle cx="48" cy="48" r="${r}" fill="${c}"/>`,shine=(x,y,c='#fff',o=.45)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4.5" transform="rotate(-32 ${x} ${y})" fill="${c}" opacity="${o}"/>`;
 const cloud=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-26 12a13 13 0 0 1 2-26 18 18 0 0 1 33-5 15 15 0 0 1 17 31z" fill="${c}"/>`;
@@ -49,4 +49,5 @@ save('t-habits',`<rect x="11" y="11" width="74" height="74" rx="22" fill="#35b97
 save('t-stats',`<rect x="9" y="50" width="22" height="36" rx="7" fill="#ffb42e"/><rect x="37" y="30" width="22" height="56" rx="7" fill="#ff6f96"/><rect x="65" y="10" width="22" height="76" rx="7" fill="#7c6cf0"/>`,`<g stroke="#fff" stroke-width="4.500" stroke-linecap="round" opacity=".45"><path d="M16 58v8M44 38v12M72 18v16"/></g>`);
 save('t-write',`<path d="M12 78c10-9 16-9 23-2s15 5 26-5" fill="none" stroke="#b7a9f7" stroke-width="7"/><path d="M64 12a10 10 0 0 1 14 0l6 6a10 10 0 0 1 0 14L46 70 26 50z" fill="#7c6cf0"/><path d="M26 50l20 20-25 7a3 3 0 0 1-3-3z" fill="#ffd79a"/><path d="M55 21l20 20-7 7-20-20z" fill="#ffc240"/>`,`<path d="M19.500 68l8.500 8.500-7 1.500a3 3 0 0 1-3-3z" fill="${INK}"/>`);
 save('t-friends',`<path d="M8 82c0-20 9-30 24-30s24 10 24 30a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#ff6f96"/><circle cx="32" cy="32" r="16" fill="#ffd79a"/><path d="M40 82c0-20 9-30 24-30s24 10 24 30a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4z" fill="#7c6cf0"/><circle cx="64" cy="32" r="16" fill="#f2b57d"/>`,`<path d="M16 30c0-12 8-18 16-18s16 6 16 18c-8 0-14-3-18-9-3 5-8 8-14 9z" fill="#6b3f2e"/><path d="M48 30c0-12 8-18 16-18s16 6 16 18c-6-1-11-4-14-9-4 6-10 9-18 9z" fill="#3a2a4d"/>`);
-console.log(fs.readdirSync('icons/st').length+' stickers');
+fs.writeFileSync('js/stickers.js','/* ساخته‌ی tools/stickers.cjs؛ دستی عوض نکن. داخل کد است تا هیچ‌وقت جا نماند. */\nconst ST='+JSON.stringify(ST,null,1)+';\n');
+console.log(Object.keys(ST).length+' stickers, '+Math.round(fs.statSync('js/stickers.js').size/1024)+' KB');

@@ -1,7 +1,7 @@
 /* ---------- امروز ---------- */
 const myName=()=>(settings().name??PK.name??'').trim();
 function greet(k){if(k!==today())return['مرور این روز','s4'];const h=new Date().getHours(),n=myName()?' '+esc(myName()):'';return h<5?[`هنوز بیداری${n}؟`,'m3']:h<12?[`سلام${n}، صبح بخیر`,'s5']:h<17?[`سلام${n}، روزت بخیر`,'s4']:h<20?[`سلام${n}، عصر بخیر`,'s4']:[`سلام${n}، شب بخیر`,'m4']}
-const hello=k=>{const[t,i]=greet(k);return`<div class="hello"><img src="icons/st/${i}.svg" alt="" draggable="false"><b>${t}</b></div>`};
+const hello=k=>{const[t,i]=greet(k);return`<div class="hello"><img src="${ST[i]}" alt="" draggable="false"><b>${t}</b></div>`};
 /* باز و بسته بودن کارت‌ها بعد از هر تیک حفظ می‌شود */
 const accState={};document.addEventListener('toggle',e=>{const a=e.target.dataset&&e.target.dataset.acc;if(a)accState[a]=e.target.open},true);
 const acc=(k,cls,col,title,small,body,def)=>`<details class="card acc ${cls}" data-acc="${k}" ${(accState[k]??def)?'open':''}><summary><span class="sw" style="--c:${col}" aria-hidden="true"></span><div class="st"><b>${title}</b><small>${small}</small></div><span class="chev" aria-hidden="true"></span></summary>${body}</details>`;
@@ -37,17 +37,16 @@ function chakraCard(k){const c=CHAKRA[wdOf(k)],r=(l,v)=>v?`<div class="dr"><span
    <div class="chakbody" style="--c:${c.col}"><p class="note" style="margin:0 0 6px">بر پایه‌ی باور است، نه توصیه‌ی پزشکی.</p>${r(['🕉️','مانترا'],c.m)}${r(['🧘‍♀️','آسانا'],c.a)}${r(['✨','کارهای امروز'],c.d)}${r(['🍎','خوراکی هم‌رنگ'],c.f)}${r(['🌸','رایحه'],c.sc)}${r(['💎','سنگ'],c.st)}${r(['🌊','عنصر'],c.el)}${r(['🗣️','سوتراها'],c.s)}${r(['🙏','هوئوپونوپونو'],c.h)}</div></details>`}
 function mealCard(k,plan){const L=plan.filter(x=>x.mk||x.c==='food'&&!/زنجبیل/.test(x.l)||x.h==='prep'||x.h==='cook');if(!L.some(x=>x.mk))return'';
   const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),nx=k===today()&&L.find(x=>x.t>=hm);
-  return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal??true?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ غذای ${k===today()?'امروز':'این روز'}</b><small>${nx?`بعدی: ${esc(fill(nx.l,k))}`:fa(L.length)+' مورد'}</small></div><span class="chev" aria-hidden="true"></span></summary>
+  return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ غذای ${k===today()?'امروز':'این روز'}</b><small>${nx?`بعدی: ${esc(fill(nx.l,k))}`:fa(L.length)+' مورد'}</small></div><span class="chev" aria-hidden="true"></span></summary>
    <ul class="ml">${L.map(x=>`<li><span class="tm">${faT(x.t)}</span><span>${x.e}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button></li>`).join('')}</ul></details>`}
 /* نوشته‌های قدیمی هست ولی فایل برنامه هنوز وارد نشده */
 const legacyCard=()=>LEGACY?'<div class="card install"><span style="font-size:24px">🍽️</span><p><b>برنامه و غذاهایت وارد نشده</b></p><button class="btn sm" id="lgPlan">وارد کردن</button></div>':'';
-function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,full=!isT||planAll||plan.length<=7;let list=plan,hidden=0;
-  if(!full){const ni=plan.findIndex(x=>x.id===nowId),from=Math.max(ni,0),next=plan.slice(from).filter((x,i)=>i===0&&ni>=0||!isOn(x)).slice(0,5);list=next.length?next:plan.slice(-3);hidden=plan.slice(0,from).filter(x=>!isOn(x)).length}
+function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,past=isT?Math.max(plan.findIndex(x=>x.id===nowId),0):0,list=planAll?plan:plan.slice(past);
   const doneN=plan.filter(isOn).length;
-  return`<div class="card sec-plan"><h2>🗓️ ${isT?(full?'برنامه‌ی امروز':'الان و بعدش'):'برنامه‌ی این روز'} <small>${fa(doneN)} از ${fa(plan.length)} انجام شد</small></h2>
-   ${hidden?`<button class="ghost" id="planAll">کارهای قبل از این ساعت (${fa(hidden)})</button>`:''}
+  return`<div class="card sec-plan"><h2>🗓️ ${isT?'برنامه‌ی امروز':'برنامه‌ی این روز'} <small>${fa(doneN)} از ${fa(plan.length)} انجام شد</small></h2>
+   ${past?`<button class="ghost past" id="planAll" aria-expanded="${planAll}">${planAll?'بستن ساعت‌های قبل':`ساعت‌های قبل (${fa(past)})`}</button>`:''}
    ${plan.length?`<ul class="tl">${list.map(x=>{const c=x.col||(CAT[x.c]||CAT.rest)[1],on=isOn(x);return`<li class="it ${on?'done':''} ${x.id===nowId?'now':''}" style="--c:${c}"><span class="tm">${faT(x.t)}</span><span class="em">${x.e||'•'}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button><button class="ck ${on?'on':''}" data-ck="${x.id}" aria-label="${esc(fill(x.l,k))} انجام شد" aria-pressed="${on}">${on?'✓':''}</button></li>`}).join('')}</ul>`:`<div class="empty" style="padding:8px 0 14px">هنوز برنامه‌ای نداری.</div>`}
-   <div class="row2"><button class="btn sm" id="addItem">➕ کار تازه</button><button class="btn sm" data-lib="plan">💡 پیشنهادها</button>${isT&&plan.length>7?`<button class="btn sm" id="planTgl">${full?'فقط الان و بعدش':`کل برنامه (${fa(plan.length)})`}</button>`:''}</div>
+   <div class="row2"><button class="btn sm" id="addItem">➕ کار تازه</button><button class="btn sm" data-lib="plan">💡 پیشنهادها</button></div>
    ${d.plan?`<p style="text-align:center;margin:8px 0 0"><button class="btn sm" id="resetDay">↩️ بازگردانی برنامه‌ی معمول ${WD[wdOf(k)]}</button></p>`:''}</div>`}
 function todayView(){
   const k=cur,t=today(),d=dayDoc(k),plan=planFor(k),i=dayIdx(k),isT=k===t;
@@ -68,11 +67,10 @@ function todayView(){
   ${hello(k)}
   ${isT?focusChip():''}
   <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
+  <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>
   ${checkinCard(k,d)}
   ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&gratN<3)}
   ${skyCard(k)}
-  <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>
-  <div class="sec day">برای امروز</div>
   ${importantCard(k)}
   <div class="card sec-tasks"><h2>🎯 سه کار مهم ${isT?'امروز':''} <small>${fa(d.tasks.filter(x=>x.t&&x.d).length)} از ۳</small></h2>
    ${d.tasks.map((x,n)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-day="tasks.${n}.d" ${x.d?'checked':''} aria-label="هدف ${fa(n+1)} انجام شد"><input class="field" data-day="tasks.${n}.t" value="${esc(x.t)}" aria-label="کار مهم ${fa(n+1)}" placeholder="${['کار مهم اول','کار مهم دوم','کار مهم سوم'][n]}"></div>`).join('')}</div>
@@ -83,21 +81,21 @@ function todayView(){
   ${chakraCard(k)}
   ${planCard(k,d,plan,isOn,nowId)}
   ${weekCard(k)}
-  ${trackCard(k,d)}
   ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
-  <div class="sec day">شب</div>
-  <div class="card lsec"><h2>💞 امشب بین ما</h2>
+  ${trackCard(k,d)}
+  ${acc('night','sec-night','#64748b',isT?'🌙 مرور امشب':'🌙 مرور شب',nightN?`${fa(nightN)} بخش نوشته شده`:'بین ما، روزت و سؤال امروز',`<div>
+   <div class="lsec"><div class="q">💞 امشب بین ما</div>
     <div class="lmood">${LM.map((e,n)=>`<button data-lm="${n+1}" class="${d.lmood===n+1?'on':''}" aria-pressed="${d.lmood===n+1}" aria-label="حال رابطه ${fa(n+1)} از ۵">${lmFace(n+1)}</button>`).join('')}</div>
     <div class="lab">🌟 امروز چه چیزی بین ما خوب بود؟</div><textarea class="field" data-day="lgood" placeholder="یک لحظه، یک حرف یا یک کار کوچک">${esc(d.lgood)}</textarea><button class="btn sm" id="toMem" style="margin-top:6px;color:#e11d48">📦 ذخیره در خاطره‌ها</button>
     <div class="lab">🌧️ چه چیزی می‌توانست بهتر باشد؟</div><textarea class="field" data-day="lbad" placeholder="بدون قضاوت، فقط بنویس">${esc(d.lbad)}</textarea></div>
-  ${promptCard(k)}
-  ${onThisDay(k)}
-  ${acc('night','sec-night','#64748b','🌙 مرور شب',nightN?`${fa(nightN)} بخش نوشته شده`:'یک جمله هم کافی است',`<div>
+   <div class="q nq">🌙 روزت چطور گذشت؟</div>
    ${nq.map(([key,l])=>`<div class="lab">${l}</div><textarea class="field" data-day="${key}" aria-label="${l}">${esc(d[key]||'')}</textarea>`).join('')}
-   <div class="lab">📝 هر چیزی را که دوست داری، اینجا بنویس</div><textarea class="field" data-day="note" aria-label="یادداشت آزاد">${esc(d.note)}</textarea></div>`,night||!isT)}`;
+   <div class="lab">📝 هر چیزی را که دوست داری، اینجا بنویس</div><textarea class="field" data-day="note" aria-label="یادداشت آزاد">${esc(d.note)}</textarea>
+   ${promptCard(k)}</div>`,night||!isT)}
+  ${onThisDay(k)}`;
   applyHidden();
 }
-const SECS=[['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['grat','🙏 شکرگزاری روز','.sec-grat'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['tasks','🎯 سه کار مهم','.sec-tasks'],['water','💧 نوشیدن آب','.sec-water'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['chakra','🕉️ کارت چاکرا','.chak'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['track','📏 ردیاب‌های من','.sec-tr'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['love','💞 امشب بین ما','.lsec'],['prompt','💭 سؤال روز','.sec-prompt'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['night','🌙 مرور شب','.sec-night']];
+const SECS=[['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['grat','🙏 شکرگزاری روز','.sec-grat'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['tasks','🎯 سه کار مهم','.sec-tasks'],['water','💧 نوشیدن آب','.sec-water'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['chakra','🕉️ کارت چاکرا','.chak'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['track','📏 ردیاب‌های من','.sec-tr'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec'],['prompt','💭 سؤال روز','.sec-prompt'],['otd','🕰️ همین روز در گذشته','.sec-otd']];
 const secOk=k=>k==='meal'?!!MW:k==='m369'?!!M369:true;
 function applyHidden(){const off=settings().offSec||[];SECS.forEach(([k,,sel])=>{if(off.includes(k))document.querySelectorAll('#v-today '+sel.split(',').join(',#v-today ')).forEach(el=>el.remove())});
   /* عنوان گروهی که چیزی زیرش نمانده */document.querySelectorAll('#v-today .sec.day').forEach(h=>{const n=h.nextElementSibling;if(!n||n.matches('.sec.day'))h.remove()})}
@@ -110,7 +108,7 @@ $('v-today').addEventListener('change',ev=>{const f=ev.target.dataset.sl;if(!f)r
   if(f==='wake'&&autoOn(d,'wake',cur)&&!d.habits.wake)toast('☀️ بیداری ثبت شد.');rerender()});
 $('v-today').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=dayDoc(cur);
-  if(b.id==='planAll'||b.id==='planTgl'){planAll=b.id==='planAll'||!planAll;return rerender()}
+  if(b.id==='planAll'){planAll=!planAll;return rerender()}
   if(b.id==='dPrev'){cur=shift(cur,-1);ciOpen=null;return rerender()}
   if(b.id==='dNext'){cur=shift(cur,1);ciOpen=null;return rerender()}
   if(b.id==='dToday'){cur=today();return rerender()}

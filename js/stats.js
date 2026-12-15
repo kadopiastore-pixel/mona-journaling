@@ -115,7 +115,7 @@ function statsView(){
   ${settingsCard()}`;
   if(chartRO)chartRO.disconnect();const box=$('chart');if(!box)return;const svg=box.querySelector('svg');
   const draw=()=>{const W=box.clientWidth,H=box.clientHeight,pl=8,pr=34,pt=10,pb=24,x=i=>W-pr-(i/(ks.length-1))*(W-pl-pr),yy=v=>pt+(5-v)/4*(H-pt-pb);
-    let g='';for(let v=1;v<=5;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><image href="icons/st/s${v}.svg" x="${W-pr+7}" y="${yy(v)-9}" width="18" height="18"/>`;
+    let g='';for(let v=1;v<=5;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><image href="${ST['s'+v]}" x="${W-pr+7}" y="${yy(v)-9}" width="18" height="18"/>`;
     const pts=ks.map((k,i)=>dm.has(k)?[x(i),yy(dm.get(k)),dm.get(k)]:null).filter(Boolean);
     g+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(${MOODS[Math.round(p[2])][1]})" stroke="var(--card)" stroke-width="2"/>`).join('');
     [[0,-22],[14,0],[29,24]].forEach(([i,dx])=>g+=`<text x="${x(i)+dx}" y="${H-6}" font-size="12" fill="var(--soft)" text-anchor="middle">${fmt(ks[i],{day:'numeric',month:'short'})}</text>`);svg.innerHTML=g};

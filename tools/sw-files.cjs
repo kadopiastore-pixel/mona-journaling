@@ -1,7 +1,7 @@
 // فهرست فایل‌های آفلاین sw.js را از روی کد می‌سازد. اجرا: node tools/sw-files.cjs  (با --check فقط بررسی می‌کند)
 const fs=require('fs'),path=require('path'),crypto=require('crypto');process.chdir(path.join(__dirname,'..'));
 const src=['copy.fa.js','index.html',...fs.readdirSync('js').sort().map(f=>'js/'+f)];
-const core=['index.html','copy.fa.js','css/app.css','manifest.webmanifest',...src.filter(f=>f.startsWith('js/')),...fs.readdirSync('fonts').filter(f=>f.endsWith('.woff2')).map(f=>'fonts/'+f),...fs.readdirSync('icons/st').sort().map(f=>'icons/st/'+f),'icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png'];
+const core=['index.html','copy.fa.js','css/app.css','manifest.webmanifest',...src.filter(f=>f.startsWith('js/')),...fs.readdirSync('fonts').filter(f=>f.endsWith('.woff2')).map(f=>'fonts/'+f),'icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png'];
 const have=new Set(fs.readdirSync('icons/e')),emo=new Set(),seg=new Intl.Segmenter('fa',{granularity:'grapheme'});
 const hex=e=>[...e].map(c=>c.codePointAt(0).toString(16).padStart(4,'0')).filter(h=>h!=='fe0f').join('-');
 for(const f of src){const t=fs.readFileSync(f,'utf8');for(const{segment:s}of seg.segment(t)){if(!/\p{Extended_Pictographic}|⃣/u.test(s))continue;let h=hex(s);if(!have.has(h+'.svg'))h=h.replace(/-200d-264[02]$/,'');if(have.has(h+'.svg'))emo.add(h)}}

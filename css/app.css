@@ -451,10 +451,11 @@ details.acc>.field{width:calc(100% - 32px)}
 /* سلام و استیکرهای خود روزنگار */
 .hello{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 14px}.hello img{width:52px;height:52px}.hello b{font-size:20px;font-weight:800}
 .fe{background:none}.fe .fi{width:100%;height:100%}.mood.on .fe{box-shadow:none;transform:scale(1.22)}
-.card.lsec{margin:0 0 14px;padding:18px 16px}.card.lsec h2{color:#be185d}:root[data-theme=dark] .card.lsec h2{color:#f9a8d4}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card.lsec h2{color:#f9a8d4}}
 .lmood button .fi{width:34px;height:34px;opacity:1}.lmood:has(.on) button:not(.on) .fi{opacity:.45}
 .strip .fi,.rev .fi,.dlm .fi,.big .fi{width:1.35em;height:1.35em;vertical-align:-.3em}
 .lmood button{display:grid;place-items:center;padding:0}.lmood button .fi{display:block}
 nav button span .fi{display:block;width:27px;height:27px;transition:transform .15s}nav button:not([aria-pressed=true]) .fi{filter:saturate(.75);opacity:.72}nav button[aria-pressed=true] .fi{transform:scale(1.1)}
 nav button span{padding:3px 0}nav button[aria-pressed=true] span{padding:3px 15px}
+.sec-night .lsec{margin:6px 0 0;padding:16px 14px}.sec-night .q{font-size:15.5px;font-weight:800;margin:0 0 10px}.sec-night .nq{margin-top:22px}
+.sec-night .sec-prompt{margin:22px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}.sec-night .sec-prompt h2{font-size:15.5px}
+.ghost.past{width:100%;margin:0 0 8px}
