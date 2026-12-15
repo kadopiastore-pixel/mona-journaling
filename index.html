@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>روزنگار</title>
+<meta name="description" content="روزنگار: دفتر حال، خواب، عادت‌ها و روزهایت. بدون حساب، بدون سرور.">
+<meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1019" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="روزنگار">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <main id="v-today"></main>
+  <main id="v-feed" hidden></main>
+  <main id="v-habits" hidden></main>
+  <main id="v-bucket" hidden></main>
+  <main id="v-stats" hidden></main>
+</div>
+<nav aria-label="بخش‌های اپ">
+  <button data-v="today" aria-pressed="true"><span>☀️</span>امروز</button>
+  <button data-v="feed" aria-pressed="false"><span>📖</span>دفتر</button>
+  <button data-v="bucket" aria-pressed="false"><span>🪣</span>باکت‌لیست</button>
+  <button data-v="habits" aria-pressed="false"><span>✅</span>عادت‌ها</button>
+  <button data-v="stats" aria-pressed="false"><span>📊</span>آمار</button>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div class="sheet" id="welcome" role="dialog" aria-modal="true" aria-label="شروع" hidden></div>
+<div id="tour" hidden></div>
+<div id="lock" role="dialog" aria-modal="true" aria-label="رمز ورود" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<script src="copy.fa.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/core.js"></script>
+<script src="js/today.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/bucket.js"></script>
+<script src="js/habits.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/focus.js"></script>
+<script src="js/onboard.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
