@@ -148,7 +148,7 @@ function dayMood(){const s=new Map();for(const e of entries()){const k=kOf(e.ts)
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
 const LSKEY='daylio-mona';
 let saveT=0,dirty=false;
-function saveLocal(){clearTimeout(saveT);dirty=false;try{localStorage.setItem(LSKEY,JSON.stringify([...docs]));return true}catch(e){dirty=true;toast('جای ذخیره‌سازی اپ پر شده و این تغییر ذخیره نشد. از «آمار ← پشتیبان‌گیری» همین حالا فایل پشتیبان بگیر.');return false}}
+function saveLocal(){clearTimeout(saveT);dirty=false;try{localStorage.setItem(LSKEY,JSON.stringify([...docs]));return true}catch(e){dirty=true;toast('حافظه پر است و ذخیره نشد. از «آمار» پشتیبان بگیر.');return false}}
 const saveSoon=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(saveLocal,400)};
 const flush=()=>{if(dirty)saveLocal()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -187,7 +187,7 @@ function cleanDoc(id,v){if(typeof id!=='string'||!/^[\w-]{1,80}$/.test(id)||!v||
     if(d.remind)d.remind=(Array.isArray(d.remind)?d.remind:[]).filter(okItem).map(r=>({...r,id:+r.id||0,e:strip(S(r.e)),l:S(r.l)}));if(d.name!=null)d.name=S(d.name).slice(0,30);if(d.birth){const b=d.birth;if(/^\d{4}-\d\d-\d\d$/.test(b.k)&&!isNaN(dateOf(b.k)))d.birth={k:b.k,t:/^([01]\d|2[0-3]):[0-5]\d$/.test(b.t)?b.t:'',c:strip(S(b.c))};else delete d.birth}return d}
   return d}
 function loadDocs(){const raw=localStorage.getItem(LSKEY);if(!raw)return;try{const s=JSON.parse(raw);if(!Array.isArray(s))throw 0;let bad=0;docs=new DocMap();s.forEach(([id,v])=>{const c=cleanDoc(id,v);c?docs.set(id,c):bad++});if(bad)localStorage.setItem(LSKEY+'-old',raw)}
-  catch(e){try{localStorage.setItem(LSKEY+'-old',raw)}catch(_){}setTimeout(()=>toast('بخشی از داده‌ها خوانده نشد. یک نسخه از آن کنار گذاشته شد؛ فایل پشتیبانت را وارد کن.'),800)}}
+  catch(e){try{localStorage.setItem(LSKEY+'-old',raw)}catch(_){}setTimeout(()=>toast('بخشی از داده‌ها خوانده نشد. فایل پشتیبانت را وارد کن.'),800)}}
 const TRASH_DAYS=30;
 function toTrash(kind,label,data){const T=(docs.get('trash')||{items:[]}).items.slice();T.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),kind,label,data});put('trash',{items:T.slice(0,200)})}
 function restoreTrash(id){const T=(docs.get('trash')||{items:[]}).items.slice(),i=T.findIndex(x=>x.id===id);if(i<0)return;const x=T[i],d=x.data;

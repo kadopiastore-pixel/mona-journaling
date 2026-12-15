@@ -47,11 +47,11 @@ function monthView(){
   <div class="daynav"><button class="rnd" id="mNext" aria-label="ماه بعد" ${monOff===0?'disabled':''}>›</button><div class="c"><b>${first.toLocaleDateString('fa-IR-u-ca-persian',{month:'long',year:'numeric'})}</b><small>${monOff===0?'ماه جاری':fa(monOff)+' ماه پیش'} · ${fa(D)} عادت روزانه</small></div><button class="rnd" id="mPrev" aria-label="ماه قبل">‹</button></div>
   <div class="donuts">${donut(monthPct,'#7c3aed','پیشرفت ماه','عادت‌های روزانه')}${donut(weekPct,'#0ea5e9',monOff===0?'این هفته':'هفته‌ی آخر','عادت‌های روزانه')}${WEEKLY.length?donut(wgPct,'#f97316','هدف‌های هفتگی',fa(got)+' از '+fa(need)):donut(Math.round(daily.filter(x=>actsOn(t).has(x.h)).length/D*100),'#f97316','امروز','تا این ساعت')}</div>
   <div class="card"><h2>📈 روند پیشرفت روزانه ${best[0]!=null?`<small>بهترین روز: ${fa(best[1]+1)}ام با ${fa(best[0])}٪</small>`:''}</h2>${pts.length?`<div class="wave">${wave}</div><div class="wlab"><span>۱</span><span>${fa(Math.ceil(N/2))}</span><span>${fa(N)}</span></div>`:'<div class="empty">هنوز روزی از این ماه ثبت نشده.</div>'}</div>
-  <div class="card"><h2>🗓️ جدول ماه <small>خانه = تیک · اسم عادت = جزئیات</small></h2>${unl?`<p class="note" style="margin:-8px 0 10px">${fa(unl)} روز از این ماه هیچ ثبتی ندارد (خانه‌های خط‌دار). این روزها در درصدها حساب نشده‌اند، چون معلوم نیست انجام نشده‌اند یا فقط ثبت نشده‌اند.</p>`:''}<div class="mscroll">${grid}</div></div>
+  <div class="card"><h2>🗓️ جدول ماه <small>خانه = تیک · اسم عادت = جزئیات</small></h2>${unl?`<p class="note" style="margin:-8px 0 10px">${fa(unl)} روز بدون ثبت (خط‌دار) در درصدها حساب نشده.</p>`:''}<div class="mscroll">${grid}</div></div>
   <div class="card"><h2>📅 پیشرفت هفته‌ها</h2>${Array.from({length:nW},(_,w)=>{const id=ix.filter(i=>wkI(i)===w),has=id.some(i=>sets[i]),p=pctOf(id);return bar('هفته‌ی '+ORD[w],has?p:0,WC[w%WC.length],has?fa(p)+'٪':'—')}).join('')}</div>
   <div class="card"><h2>🏆 عادت‌های برتر <small>نسبت به هدف ماه</small></h2>${top.length?top.map(x=>bar(x.e+' '+esc(x.l),x.n/x.tg*100,(CAT[x.c]||CAT.rest)[1],fa(Math.round(x.n/x.tg*100))+'٪')).join(''):'<div class="empty">هنوز ثبتی برای این بخش نداری.</div>'}</div>
   ${weak.length&&N>5?`<div class="card"><h2>🌱 این‌ها جای رشد دارند</h2>${weak.map(x=>bar(x.e+' '+esc(x.l),x.n/x.tg*100,'var(--m3)',fa(x.n)+'/'+fa(x.tg))).join('')}</div>`:''}
-  <p class="note" style="text-align:center">تیک‌های صفحه‌ی امروز، برنامه و ثبت حال همه اینجا جمع می‌شوند. هدف ماه = هدف هفتگی هر عادت × تعداد روزهای ماه ÷ ۷.</p>`;
+  <p class="note" style="text-align:center">هدف ماه از روی هدف هفتگی حساب می‌شود.</p>`;
   const s=$('v-habits').querySelector('.mscroll');if(s){if(keepSL!=null){s.scrollLeft=keepSL;keepSL=null}else{const h=s.querySelector('.mh.t');if(h){const r=h.getBoundingClientRect(),sr=s.getBoundingClientRect();s.scrollLeft+=(r.left+r.width/2)-(sr.left+sr.width/2)}}}
 }
 function habitsView(){hMode=hMode||(PK.kind==='personal'?'month':'week');if(hMode==='month')return monthView();
@@ -66,7 +66,7 @@ function habitsView(){hMode=hMode||(PK.kind==='personal'?'month':'week');if(hMod
   <div class="daynav"><button class="rnd" id="wNext" aria-label="هفته‌ی بعد" ${wkOff===0?'disabled':''}>›</button><div class="c"><b>${wkOff===0?'این هفته':wkOff===1?'هفته‌ی قبل':fa(wkOff)+' هفته پیش'}</b><small>${fmt(wk[0],{day:'numeric',month:'long'})} تا ${fmt(wk[6],{day:'numeric',month:'long'})}</small></div><button class="rnd" id="wPrev" aria-label="هفته‌ی قبل">‹</button></div>
   <div class="big"><div><b>${fa(hit)} از ${fa(total)}</b><small>به هدف هفته رسیده</small></div><div><b>🔥 ${fa(st)}</b><small>روز پشت سر هم</small></div><div><b>${fa(total?Math.round(hit/total*100):0)}٪</b><small>موفقیت این هفته</small></div></div>
   <div class="card"><div class="grid">${wk.map((k,i)=>`<span class="h ${k===t?'t':''}">${WD[i].slice(0,1)}<br>${fa(pparts(dateOf(k)).day)}</span>`).join('')}<span class="h">هدف</span>${body}</div></div>
-  <p class="note" style="text-align:center">تیک‌های صفحه‌ی «امروز»، برنامه و ثبت حال، همه اینجا جمع می‌شوند. برای دیدن زنجیره، استراحت یا ویرایش، روی اسم عادت بزن.</p>`;
+  <p class="note" style="text-align:center">برای جزئیات، روی اسم عادت بزن.</p>`;
 }
 $('v-habits').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='hAdd')return openHabit(null);if(b.dataset.hinfo)return openHabitInfo(b.dataset.hinfo);

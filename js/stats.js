@@ -14,15 +14,15 @@ const rems=()=>(NATIVE?natRem():settings().remind)||REMIND.map(r=>({...r,on:!NAT
 function saveRem(l){if(!NATIVE)return setSettings({remind:l});NATIVE.setReminders(JSON.stringify(l.map(r=>({...r,v:REM_VER,title:r.e+' '+r.l,quotes:r.q==='am'?AM:r.q==='pm'?PM:undefined,qstart:'2026-11-20'}))))}
 function remCard(){const l=rems().slice().sort((a,b)=>a.t<b.t?-1:1),ok=!NATIVE||NATIVE.notifAllowed(),bat=!NATIVE||!NATIVE.batteryOk||NATIVE.batteryOk();
   return`<div class="card" id="remCard"><h2>⏰ یادآورها <button class="btn sm end" id="remAdd">➕ تازه</button></h2>
-   ${NATIVE?'':'<p class="note" style="margin:0 0 10px">در نسخه‌ی وب، «تقویم» یادآور را در همان روزها و ساعت به تقویم گوگل گوشی‌ات اضافه می‌کند.</p>'}
-   ${ok?'':'<p class="insight" style="margin:0 0 8px">🔕 اعلان‌های اپ خاموش‌اند؛ تا روشنشان نکنی، هیچ یادآوری نمی‌آید. <button class="btn sm" id="remNotif">روشن کردن</button></p>'}
-   ${bat?'':'<p class="insight" style="margin:0 0 8px">🔋 محدودیت باتری گوشی ممکن است جلوی یادآورهای به‌موقع را بگیرد. <button class="btn sm" id="remBat">بررسی تنظیمات باتری</button></p>'}
+   ${NATIVE?'':'<p class="note" style="margin:0 0 10px">«تقویم» یادآور را به تقویم گوگل اضافه می‌کند.</p>'}
+   ${ok?'':'<p class="insight" style="margin:0 0 8px">🔕 اعلان‌ها خاموش‌اند و یادآوری نمی‌آید. <button class="btn sm" id="remNotif">روشن کردن</button></p>'}
+   ${bat?'':'<p class="insight" style="margin:0 0 8px">🔋 محدودیت باتری شاید یادآورها را عقب بیندازد. <button class="btn sm" id="remBat">بررسی تنظیمات باتری</button></p>'}
    ${l.length?l.map(r=>`<div class="tr">${NATIVE?`<input type="checkbox" class="cbx" data-ron="${r.id}" ${r.on?'checked':''} aria-label="روشن یا خاموش کردن ${esc(r.l)}">`:''}<button class="rl" data-redit="${r.id}"><b>${r.e} ${esc(r.l)}</b><small>${faT(r.t)} · ${daysTxt(r.days)}</small></button>${NATIVE?'':`<button class="btn sm" data-rem="${r.id}">📅 تقویم</button>`}</div>`).join(''):'<p class="note" style="margin:0">یادآوری نداری.</p>'}
    ${NATIVE?'<p style="margin:10px 0 0"><button class="btn sm" id="remTest">🔔 ارسال یک اعلان آزمایشی</button></p>':''}</div>`}
 function openRem(id){const r=id?rems().find(x=>x.id===id):{t:'20:00',e:'🔔',l:'',body:'',days:ALLD};if(!r)return;sheet={kind:'rem',id,r,days:new Set(r.days&&r.days.length?r.days:ALLD)};
   openSheet(`<div class="wrap"><div class="top"><h1 style="margin:0">${id?'ویرایش یادآور':'یادآور تازه'}</h1><button class="x" data-close aria-label="بستن">×</button></div>
   <div class="lab">عنوان</div><input class="field" id="rL" value="${esc((id?r.e+' ':'')+r.l)}" placeholder="مثلاً 💊 ویتامین"><div class="lab">متن اعلان</div><input class="field" id="rB" value="${esc(r.body||'')}" placeholder="اختیاری" ${r.q?'disabled':''}>
-  ${r.q?'<p class="note">متن این یادآور هر روز با جمله‌ی همان روز عوض می‌شود.</p>':''}
+  ${r.q?'<p class="note">متنش هر روز عوض می‌شود.</p>':''}
   <div class="lab">ساعت</div><input class="field" type="time" id="rT" value="${r.t}"><div class="lab">روزها</div><div class="quick">${ALLD.map(w=>`<button data-rd="${w}" class="${sheet.days.has(w)?'on':''}">${WD[w]}</button>`).join('')}</div>
   </div><div class="save"><div>${id?'<button class="delb" id="rDel">🗑️ حذف</button>':''}<button class="pri" id="rSave">ذخیره</button></div></div>`)}
 $('sheet').addEventListener('click',ev=>{if(sheet?.kind!=='rem')return;const b=ev.target.closest('button');if(!b)return;const s=sheet;
@@ -34,7 +34,7 @@ $('sheet').addEventListener('click',ev=>{if(sheet?.kind!=='rem')return;const b=e
 let chartRO=null;
 function sleepCard(ks,dm){
   const t=today(),rows=ks.map(k=>[k,dayDoc(k).sleep]),withD=rows.filter(([,s])=>sleepDur(s)),withQ=rows.filter(([,s])=>s.q);
-  if(!withD.length&&!withQ.length)return`<div class="card"><h2>😴 خواب</h2><div class="empty">هنوز خوابی ثبت نشده. هر صبح در صفحه‌ی «امروز» ثبت کن که دیشب چطور خوابیدی تا نمودار خوابت اینجا نمایش داده شود.</div></div>`;
+  if(!withD.length&&!withQ.length)return`<div class="card"><h2>😴 خواب</h2><div class="empty">هنوز خوابی ثبت نشده.</div></div>`;
   const avgD=withD.length?Math.round(withD.reduce((a,[,s])=>a+sleepDur(s),0)/withD.length):0;
   const avgQ=withQ.length?withQ.reduce((a,[,s])=>a+s.q,0)/withQ.length:0;
   const last=[];for(let i=13;i>=0;i--)last.push(shift(t,-i));
@@ -44,8 +44,8 @@ function sleepCard(ks,dm){
   /* خواب و حال */
   const good=[],bad=[];ks.forEach(k=>{const q=dayDoc(k).sleep.q;if(!q||!dm.has(k))return;if(q>=4)good.push(dm.get(k));else if(q<=2)bad.push(dm.get(k))});
   const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  let ins='';if(good.length&&bad.length){const g=av(good),b=av(bad);ins=`<div class="insight">💡 در ${fa(good.length)} روزی که خوابت خوب یا عالی بود، میانگین حالت <b>${fa(g.toFixed(1))}</b> از ۵ بود؛ در ${fa(bad.length)} روزی که خوابت بد بود، <b>${fa(b.toFixed(1))}</b>.${good.length+bad.length<10?' تعداد روزها هنوز کم است؛ با احتیاط بخوان.':''} این فقط هم‌زمانی را نشان می‌دهد، نه علت را.</div>`}
-  else if(withQ.length>=3)ins=`<div class="insight">💡 چند روز دیگر خواب و حال را چند روز ثبت کن تا ارتباط کیفیت خواب و حال روزانه را ببینی.</div>`;
+  let ins='';if(good.length&&bad.length){const g=av(good),b=av(bad);ins=`<div class="insight">💡 در ${fa(good.length)} روزی که خوابت خوب یا عالی بود، میانگین حالت <b>${fa(g.toFixed(1))}</b> از ۵ بود؛ در ${fa(bad.length)} روزی که خوابت بد بود، <b>${fa(b.toFixed(1))}</b>.${good.length+bad.length<10?' داده هنوز کم است.':''} هم‌زمانی است، نه علت.</div>`}
+  else if(withQ.length>=3)ins=`<div class="insight">💡 چند روز دیگر رابطه‌ی خواب و حالت را می‌بینی.</div>`;
   const fc={};rows.forEach(([,s])=>s.f.forEach(f=>fc[f]=(fc[f]||0)+1));const topF=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const fl=topF.length?`<div class="lab" style="margin-top:14px">بیشترین اثر روی خوابت (۳۰ روز)</div>${topF.map(([f,c])=>`<div class="hrow"><span>${esc((SFACT.find(x=>x[0]===f)||[,f])[1])}</span><div class="hbar"><span style="width:${c/Math.max(withQ.length,withD.length,1)*100}%;background:var(${SFACT_POS.has(f)?'--m5':'--m2'})"></span></div><b>${fa(c)}</b></div>`).join('')}`:'';
   return`<div class="card"><h2>😴 خواب <small>۳۰ روز اخیر</small></h2>
@@ -55,7 +55,7 @@ function sleepCard(ks,dm){
    ${ins}${fl}</div>`}
 function loveStats(ks){const t=today(),last=ks.slice(-14),rows=ks.slice().reverse().map(k=>[k,dayDoc(k)]).filter(([,d])=>d.lmood||d.lgood||d.lbad);
   const ms=ks.map(k=>dayDoc(k).lmood).filter(Boolean),yar=ks.filter(k=>autoOn(dayDoc(k),'yar',k)||dayDoc(k).habits.yar).length;
-  if(!rows.length&&!yar)return`<div class="card"><h2>💞 مرور رابطه</h2><div class="empty">هنوز مروری ثبت نشده. هر شب بخش «💞 امشب بین ما» در کارت «مرور شب» را پر کن تا اینجا جمع شود.</div></div>`;
+  if(!rows.length&&!yar)return`<div class="card"><h2>💞 مرور رابطه</h2><div class="empty">هنوز چیزی ثبت نشده. «امشب بین ما» را در مرور شب پر کن.</div></div>`;
   return`<div class="card"><h2>💞 مرور رابطه <small>۳۰ روز اخیر</small></h2>
    <div class="big" style="margin:0 0 12px"><div><b>${ms.length?LM[Math.round(ms.reduce((a,b)=>a+b,0)/ms.length)-1]:'—'}</b><small>میانگین حال رابطه</small></div><div><b>${fa(yar)}</b><small>دیدار یار</small></div><div><b>${fa(rows.length)}</b><small>شب با مرور</small></div></div>
    <div class="lab" style="margin-top:0">۱۴ روز اخیر</div><div class="strip">${last.map(k=>{const m=dayDoc(k).lmood;return`<span title="${fmt(k,{day:'numeric',month:'long'})}">${m?LM[m-1]:'·'}</span>`}).join('')}</div>
@@ -63,17 +63,17 @@ function loveStats(ks){const t=today(),last=ks.slice(-14),rows=ks.slice().revers
    ${rows.length>5?`<details class="sub"><summary>شب‌های قبل‌تر (${fa(rows.length-5)})</summary>${rows.slice(5).map(revRow).join('')}</details>`:''}</div>`}
 const revRow=([k,d])=>`<div class="rev"><small>${fmt(k,{weekday:'long',day:'numeric',month:'long'})} ${d.lmood?LM[d.lmood-1]:''}</small>${d.lgood?`<p>🌟 ${esc(d.lgood)}</p>`:''}${d.lbad?`<p>🌧️ ${esc(d.lbad)}</p>`:''}</div>`;
 function settingsCard(){const st=settings(),off=st.offSec||[],offQ=st.offQ||[],T=(docs.get('trash')||{items:[]}).items;
-  return`<details class="card acc" id="setCard" data-acc="set" ${accState.set?'open':''}><summary><span class="sw" style="--c:#64748b" aria-hidden="true"></span><div class="st"><b>⚙️ تنظیمات</b><small>اسم، ظاهر، قفل، بخش‌های صفحه‌ی امروز، سطل بازیافت</small></div><span class="chev" aria-hidden="true"></span></summary>
+  return`<details class="card acc" id="setCard" data-acc="set" ${accState.set?'open':''}><summary><span class="sw" style="--c:#64748b" aria-hidden="true"></span><div class="st"><b>⚙️ تنظیمات</b><small>اسم، ظاهر، قفل، سطل بازیافت</small></div><span class="chev" aria-hidden="true"></span></summary>
    <div class="lab" style="margin-top:4px">اسم من</div><input class="field" id="stName" maxlength="30" value="${esc(myName())}" placeholder="با چه اسمی صدایت کنیم؟">
    <div class="lab">ظاهر</div><div class="quick">${[['','مثل گوشی'],['light','روشن'],['dark','تیره']].map(([k,l])=>`<button data-th="${k}" class="${(st.theme||'')===k?'on':''}">${l}</button>`).join('')}</div>
    <div class="row2" style="margin-top:16px"><button class="btn sm" id="lockSet">🔒 ${st.lock?'قفل روشن است':'گذاشتن رمز'}</button><button class="btn sm" id="tourGo">🎓 آموزش اپ</button></div>
-   <div class="lab">بخش‌هایی که در صفحه‌ی «امروز» نمایش داده شوند</div>
+   <div class="lab">بخش‌های صفحه‌ی «امروز»</div>
    ${SECS.filter(([k])=>secOk(k)).map(([k,l])=>`<label class="sw2"><span>${l}</span><input type="checkbox" data-sec="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}
    <div class="lab">سؤال‌های مرور شب</div>
    ${NIGHT_Q.map(([k,l])=>`<label class="sw2"><span>${l}</span><input type="checkbox" data-q="${k}" ${offQ.includes(k)?'':'checked'}></label>`).join('')}
    <div class="lab">🗑️ سطل بازیافت <small style="font-weight:500">موارد حذف‌شده تا ${fa(TRASH_DAYS)} روز اینجا می‌مانند</small></div>
    ${T.length?T.map(x=>`<div class="tr"><div><b>${esc(x.label)}</b><small>${fmt(kOf(x.at),{day:'numeric',month:'long'})} · ${fa(Math.max(0,TRASH_DAYS-Math.floor((Date.now()-x.at)/864e5)))} روز تا حذف کامل</small></div><button class="btn sm" data-rest="${x.id}">↩️ برگرداندن</button></div>`).join(''):'<p class="note" style="margin:0">سطل بازیافت خالی است.</p>'}
-   <p class="note">همه‌چیز فقط روی همین گوشی می‌ماند و رمزنگاری نشده است. نسخه‌ی اندروید و نسخه‌ی وب داده‌های جدا دارند. با حذف برنامه، داده‌ها هم پاک می‌شوند؛ پس پشتیبان بگیر.</p></details>`}
+   <p class="note">داده‌ها فقط روی همین گوشی‌اند، بدون رمزنگاری. با حذف اپ پاک می‌شوند.</p></details>`}
 function statsView(){
   const t=today(),from=shift(t,-29),dm=dayMood();const ks=[];for(let k=from;k<=t;k=shift(k,1))ks.push(k);
   const sets=new Map(ks.map(k=>[k,actsOn(k)]));
@@ -93,10 +93,10 @@ function statsView(){
   <div class="card"><div class="mhead"><button class="rnd" id="cNext" aria-label="ماه بعد" ${calOff===0?'disabled':''}>›</button><b>${first.toLocaleDateString('fa-IR-u-ca-persian',{month:'long',year:'numeric'})}</b><button class="rnd" id="cPrev" aria-label="ماه قبل">‹</button></div>
   <div class="cal">${['ش','ی','د','س','چ','پ','ج'].map(w=>`<span class="wd">${w}</span>`).join('')}${'<span></span>'.repeat((first.getDay()+1)%7)}${days.map(k=>{const v=dm.get(k);return`<button data-k="${k}" class="${k===t?'t':''}" ${k>t?'disabled':''} style="${v?`background:var(${MOODS[Math.round(v)][1]});color:#fff;font-weight:800`:''}" aria-label="${fmt(k,{day:'numeric',month:'long'})}${v?' · '+MOODS[Math.round(v)][0]:''}">${fa(pparts(dateOf(k)).day)}</button>`}).join('')}</div>
   <div class="legend">${[5,4,3,2,1].map(n=>`<span><i style="background:var(${MOODS[n][1]})"></i>${MOODS[n][0]}</span>`).join('')}</div>
-  <p class="note">برای دیدن حال‌های یک روز، آن روز را انتخاب کن.</p>
+  <p class="note">برای جزئیات، یک روز را بزن.</p>
   <div id="cDay"></div></div>
   <div class="big"><div><b>${fa(avg.length)}</b><small>روز با ثبت حال (این ماه)</small></div><div><b>${avg.length?fa((avg.reduce((a,b)=>a+b,0)/avg.length).toFixed(1)):'—'}</b><small>میانگین حال از ۵</small></div><div><b>${fa(es.length)}</b><small>ثبت در ۳۰ روز</small></div></div>
-  <div class="card"><h2>📈 نمودار حال <small>۳۰ روز اخیر</small></h2>${md.length?'<div class="fig" id="chart"><svg></svg></div>':'<div class="empty">بعد از چند بار ثبت حال، نمودار اینجا نشان داده می‌شود.</div>'}</div>
+  <div class="card"><h2>📈 نمودار حال <small>۳۰ روز اخیر</small></h2>${md.length?'<div class="fig" id="chart"><svg></svg></div>':'<div class="empty">هنوز داده‌ی کافی نیست.</div>'}</div>
   ${focusCard()}
   ${pixels(dm)}
   ${sleepCard(ks,dm)}
@@ -104,11 +104,11 @@ function statsView(){
   ${loveOn()?loveStats(ks):''}
   <div class="card"><h2>😊 حال‌ها چند بار؟</h2>${[5,4,3,2,1].map(n=>`<div class="hrow"><span style="display:flex;align-items:center;gap:6px">${face(n,20)}${MOODS[n][0]}</span><div class="hbar"><span style="width:${es.length?cnt[n]/es.length*100:0}%;background:var(${MOODS[n][1]})"></span></div><b>${fa(cnt[n])}</b></div>`).join('')}</div>
   <div class="card"><h2>🏆 پرتکرارترین‌ها <small>چند روز از ۳۰ روز</small></h2>${top.length?top.map(([a,c])=>`<div class="hrow"><span>${esc(actLabel(a))}</span><div class="hbar"><span style="width:${c/30*100}%;background:${NEGSET.has(a)?'var(--m1)':'var(--m5)'}"></span></div><b>${fa(c)}</b></div>`).join(''):'<div class="empty">هنوز ثبتی برای این بخش نداری.</div>'}</div>
-  <div class="card"><h2>💡 چه فعالیت‌هایی با حال بهتر همراه بوده‌اند؟</h2>${effL.length?'<p class="note" style="margin:0 0 8px">میانگین حال در روزهایی که این فعالیت را انجام دادی، در مقایسه با روزهایی که انجام ندادی. این مقایسه لزوماً رابطه‌ی علت و معلولی را نشان نمی‌دهد.</p>'+effL.map(([a,v,nw,aw,nwo,awo])=>`<div class="hrow"><span>${esc(actLabel(a))}</span><div class="hbar"><span style="width:${Math.min(Math.abs(v)/2*100,100)}%;background:var(${v>=0?'--m5':'--m1'})"></span></div><b>${v>=0?'+':'−'}${fa(Math.abs(v).toFixed(1))}</b></div><p class="nsub">در ${fa(nw)} روز با این فعالیت: میانگین ${fa(aw.toFixed(1))} از ۵ · در ${fa(nwo)} روز بدون آن: ${fa(awo.toFixed(1))}</p>`).join('')+`<p class="note">بر اساس ${fa(md.length)} روزِ دارای ثبت حال در ۳۰ روز اخیر. فعالیت‌هایی که کمتر از ۳ روز داده دارند نمایش داده نمی‌شوند.${md.length<14?' تعداد روزها هنوز کم است؛ نتیجه را با احتیاط بخوان.':''}</p>`:`<div class="empty">برای این مقایسه، دست‌کم چند روز با و چند روز بدون هر فعالیت لازم است (الان ${fa(md.length)} روز ثبت حال داری).</div>`}</div>
+  <div class="card"><h2>💡 چه چیزی با حال خوب همراه بوده؟</h2>${effL.length?'<p class="note" style="margin:0 0 8px">میانگین حال با این فعالیت و بدون آن. هم‌زمانی است، نه علت.</p>'+effL.map(([a,v,nw,aw,nwo,awo])=>`<div class="hrow"><span>${esc(actLabel(a))}</span><div class="hbar"><span style="width:${Math.min(Math.abs(v)/2*100,100)}%;background:var(${v>=0?'--m5':'--m1'})"></span></div><b>${v>=0?'+':'−'}${fa(Math.abs(v).toFixed(1))}</b></div><p class="nsub">با آن ${fa(aw.toFixed(1))} (${fa(nw)} روز) · بدون آن ${fa(awo.toFixed(1))} (${fa(nwo)} روز)</p>`).join('')+`<p class="note">از ${fa(md.length)} روز ثبت حال در ۳۰ روز اخیر.${md.length<14?' داده هنوز کم است.':''}</p>`:`<div class="empty">هنوز داده‌ی کافی نیست (${fa(md.length)} روز).</div>`}</div>
   ${badgeCard()}
   ${remCard()}
   <div class="card" id="bkCard"><h2>💾 پشتیبان‌گیری <small>آخرین: ${(()=>{const b=settings().lastBackup;return b?new Date(b).toLocaleDateString('fa-IR-u-ca-persian',{day:'numeric',month:'long'}):'هنوز نگرفته‌ای'})()}</small></h2>
-   <p class="note" style="margin:0 0 10px">نوشته‌ها و عکس‌هایت فقط روی همین گوشی‌اند. هر هفته یک فایل پشتیبان بگیر و جایی بیرون از گوشی نگهش دار.</p>
+   <p class="note" style="margin:0 0 10px">هر هفته پشتیبان بگیر و بیرون از گوشی نگهش دار.</p>
    <div class="row2"><button class="btn" id="backup">⬇️ گرفتن پشتیبان</button><button class="btn" id="restore">⬆️ وارد کردن فایل</button></div>
    ${NATIVE?`<label class="sw2" style="margin-top:8px"><span>پشتیبان خودکار هفتگی در Download/Ruznegar</span><input type="checkbox" id="autoBk" ${settings().autoBackup?'checked':''}></label>`:''}
    <div class="row2" style="margin-top:8px"><button class="btn sm" id="expTxt">📄 خروجی متن</button><button class="btn sm" id="expCsv">📊 خروجی جدول (CSV)</button></div></div>
@@ -130,7 +130,7 @@ async function saveOut(name,data,type){const file=new File([data],name,{type});
   if(NATIVE)return NATIVE.saveFile(name,data)?'در پوشه‌ی Download/Ruznegar ذخیره شد':'';
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return'فایل آماده شد'}}catch(e){if(e&&e.name==='AbortError')return null}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return'در پوشه‌ی Downloads ذخیره شد'}catch(e){return''}}
-async function doOut(name,data,type){const r=await saveOut(name,data,type);if(r===null)return false;toast(r?'✓ '+r:'ذخیره‌ی فایل انجام نشد. فضای گوشی را بررسی کن و دوباره امتحان کن.');return!!r}
+async function doOut(name,data,type){const r=await saveOut(name,data,type);if(r===null)return false;toast(r?'✓ '+r:'ذخیره نشد. فضای گوشی را بررسی کن.');return!!r}
 async function doBackup(){if(await doOut('ruznegar-backup-'+today()+'.json',await backupData(),'application/json')){setSettings({lastBackup:Date.now(),nudgeAt:0});refresh()}}
 async function autoBackup(){if(!NATIVE||!settings().autoBackup||Date.now()-(settings().lastBackup||0)<7*864e5)return;if(NATIVE.saveFile('ruznegar-backup-'+today()+'.json',await backupData()))setSettings({lastBackup:Date.now()})}
 /* بعد از ده روز استفاده، اگر دو هفته پشتیبان نگرفته باشد، یادآوری آرام */
@@ -161,7 +161,7 @@ function importPack(raw){const p=cleanDoc('pack',raw);if(!p||!p.routines.length)
   if(NATIVE&&!natRem())saveRem(REMIND.map(r=>({...r,on:true})));return ok}
 async function importFile(f){let j;try{j=JSON.parse(await f.text())}catch(e){throw 0}
   const list=Array.isArray(j)?j:j&&j.docs;if(!Array.isArray(list))throw 0;
-  if(j.kind==='pack'){const p=list.find(x=>Array.isArray(x)&&x[0]==='pack');if(!p)throw 0;importPack(p[1]);return'✓ برنامه‌ات وارد شد. نوشته‌ها و تغییرهای خودت سر جایشان هستند.'}
+  if(j.kind==='pack'){const p=list.find(x=>Array.isArray(x)&&x[0]==='pack');if(!p)throw 0;importPack(p[1]);return'✓ برنامه‌ات وارد شد. نوشته‌هایت دست نخورد.'}
   let n=0,bad=0;const set=[];
   for(const row of list){if(!Array.isArray(row)){bad++;continue}const v=cleanDoc(row[0],row[1]);if(!v){bad++;continue}const l=docs.get(row[0]);if(l&&(v.updated||0)<(l.updated||0))continue;
     if(row[0]==='settings'){delete v.lock;if(l&&l.lock)v.lock=l.lock}set.push([row[0],v]);n++}
@@ -170,7 +170,7 @@ async function importFile(f){let j;try{j=JSON.parse(await f.text())}catch(e){thr
   let ph=0;for(const[id,u]of Object.entries(j.photos||{}))if(/^ph\w{4,40}$/.test(id)&&okPhoto(u))try{await phPut(id,u);ph++}catch(e){break}
   loadPack();return`✓ ${fa(n)} مورد${ph?' و '+fa(ph)+' عکس':''} از فایل پشتیبان برگشت.${bad?' '+fa(bad)+' مورد خراب کنار گذاشته شد.':''}`}
 $('restoreFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const m=await importFile(f);applyTheme();gate();show(view);toast(m)}catch(e){toast('این فایل باز نشد. فایل ‎.json‎ پشتیبان یا برنامه را انتخاب کن.')}});
+  try{const m=await importFile(f);applyTheme();gate();show(view);toast(m)}catch(e){toast('فایل باز نشد. فایل ‎.json‎ را انتخاب کن.')}});
 $('v-stats').addEventListener('click',ev=>{const b=ev.target.closest('[data-rest]');if(b){restoreTrash(b.dataset.rest);loadPack();accState.set=true;rerender()}});
 $('v-stats').addEventListener('change',ev=>{const sk=ev.target.dataset.sec,qk=ev.target.dataset.q;
   if(sk||qk){const st=settings(),f=sk?'offSec':'offQ',k=sk||qk,l=new Set(st[f]||[]);ev.target.checked?l.delete(k):l.add(k);setSettings({[f]:[...l]});toast('ذخیره شد.');return}

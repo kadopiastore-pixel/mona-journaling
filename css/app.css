@@ -444,6 +444,6 @@ details.acc>.field{width:calc(100% - 32px)}
 .garden button{border:0;background:none;color:var(--ink);display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 2px;min-width:0}.garden .gt{font-size:118px;line-height:1}.garden b{font-size:14.5px;max-width:100%;overflow-wrap:anywhere}.garden small{font-size:12.5px;color:var(--soft)}
 .rl{margin:0;padding:7px 0;font-size:14.5px;border-top:1px solid var(--line)}.rl:first-of-type{border:0}
 .rb{display:flex;align-items:flex-end;gap:4px;height:140px}.rb>div{flex:1;display:grid;justify-items:center;gap:4px;min-width:0}.rb u{display:block;width:100%;max-width:26px;background:#3f9d5a;border-radius:5px 5px 0 0}.rb small,.rb em{font-size:12px;font-style:normal;color:var(--soft)}
-.thelp{margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--chip);font-size:14px}.thelp summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center;gap:6px}.thelp p{margin:6px 0 0}.thelp b{font-weight:700}
+.thelp{margin:8px 0 0}
 .pills button{border:0;background:none;color:inherit;font:inherit;padding:0;text-decoration:underline;text-underline-offset:4px}
 .tile{align-content:start}

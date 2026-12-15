@@ -3,31 +3,31 @@ let ob=null,legacySkip=false;
 const W=$('welcome');
 const obShow=html=>{W.innerHTML=`<div class="ob">${html}</div>`;W.hidden=false;W.scrollTop=0;setInert(true);const h=W.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 const obHide=()=>{W.hidden=true;W.innerHTML='';if($('lock').hidden)setInert(false)};
-const legacyMsg=()=>{legacySkip=false;if(sheet)closeSheet();gate();toast('اول برنامه‌ات را وارد کن تا تغییرها روی همان بنشینند.')};
+const legacyMsg=()=>{legacySkip=false;if(sheet)closeSheet();gate();toast('اول فایل برنامه‌ات را وارد کن.')};
 /* اگر هنوز برنامه‌ای در کار نیست، صفحه‌ی شروع یا صفحه‌ی ورود از نسخه‌ی قبلی را نشان می‌دهد */
 function gate(){if(LEGACY)return legacySkip?obHide():legacyGate();if(!docs.has('pack')){if(!ob)ob={step:0,name:'',goals:new Set(),wake:'07:30',bed:'23:30',pick:null,rem:true};return obStep()}obHide()}
 
 function legacyGate(arm){const days=feedDays().length;
-  obShow(`<img class="obi" src="icons/icon.svg" alt=""><h1>اپ به‌روز شد</h1><p class="obp">${days?`${fa(days)} روز نوشته و ثبتت سر جایش است.`:'ثبت‌هایت سر جایشان هستند.'} در این نسخه، برنامه‌ی شخصی (کارهای هفته، منو، یادآورها) از خود اپ جدا شده و در یک فایل جداست. همان فایل را یک بار وارد کن تا همه‌چیز مثل قبل شود.</p>
+  obShow(`<img class="obi" src="icons/icon.svg" alt=""><h1>اپ به‌روز شد</h1><p class="obp">${days?`${fa(days)} روز نوشته و ثبتت سر جایش است.`:'ثبت‌هایت سر جایشان هستند.'} فایل برنامه‌ات را یک بار وارد کن تا همه‌چیز مثل قبل شود.</p>
    <button class="pri" id="lgFile">⬆️ وارد کردن فایل برنامه</button><button class="btn full" id="lgBack">💾 اول پشتیبان می‌گیرم</button><button class="btn full" id="lgSkip">فعلاً بدون برنامه ادامه می‌دهم</button>
    <button class="ghost" id="lgNew">${arm?'مطمئنم؛ برنامه‌ی تازه بساز (نوشته‌ها می‌مانند)':'فایلی ندارم؛ برنامه‌ی تازه می‌سازم'}</button>`)}
 
 const obDots=()=>`<div class="obd" aria-label="مرحله‌ی ${fa(ob.step)} از ۳">${[1,2,3].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`;
 const obItems=()=>BASIC.map(x=>({...x,g:'پایه'})).concat(GOALS.filter(g=>ob.goals.has(g.k)).flatMap(g=>g.items.map((x,i)=>({...x,g:g.e+' '+g.l,i}))));
 function obStep(){const s=ob.step;
-  if(s===0)return obShow(`<img class="obi" src="icons/icon.svg" alt=""><h1>روزنگار</h1><p class="obp">دفتری برای حال، عادت‌ها و روزهایت. روزی چند دقیقه کافی است.</p>
+  if(s===0)return obShow(`<img class="obi" src="icons/icon.svg" alt=""><h1>روزنگار</h1><p class="obp">حال، عادت‌ها و روزهایت، یک‌جا</p>
    <label class="lab" for="obName">با چه اسمی صدایت کنیم؟ (اختیاری)</label><input class="field" id="obName" maxlength="30" value="${esc(ob.name)}" autocomplete="off">
    <button class="pri" data-ob="1">شروع</button><button class="btn full" id="obFile">از قبل فایل پشتیبان دارم</button>
-   <p class="note obf">🔒 بدون حساب و بدون سرور. نوشته‌هایت فقط روی همین گوشی می‌مانند.</p>`);
-  if(s===1)return obShow(`${obDots()}<h1>این روزها چه چیزی برایت مهم است؟</h1><p class="obp">یک یا دو مورد بس است. بر اساسش چند عادت پیشنهاد می‌دهیم.</p>
+   <p class="note obf">🔒 نوشته‌هایت فقط روی گوشی خودت می‌مانند.</p>`);
+  if(s===1)return obShow(`${obDots()}<h1>این روزها چه چیزی برایت مهم است؟</h1><p class="obp">یکی دو مورد کافی است.</p>
    <div class="obg">${GOALS.map(g=>`<button data-goal="${g.k}" class="${ob.goals.has(g.k)?'on':''}" aria-pressed="${ob.goals.has(g.k)}"><span>${g.e}</span>${g.l}</button>`).join('')}</div>
    <div class="obn"><button class="btn" data-ob="0">قبلی</button><button class="pri" data-ob="2">بعدی</button></div>`);
-  if(s===2)return obShow(`${obDots()}<h1>روزت کی شروع و تمام می‌شود؟</h1><p class="obp">ساعتی که دوست داری، نه لزوماً ساعت الان. برنامه‌ی روز دور همین دو ساعت چیده می‌شود.</p>
+  if(s===2)return obShow(`${obDots()}<h1>روزت کی شروع و تمام می‌شود؟</h1><p class="obp">ساعتی که دوست داری.</p>
    <div class="times"><label>⏰ بیداری<input class="field" type="time" id="obW" value="${ob.wake}"></label><label>🛌 خواب<input class="field" type="time" id="obB" value="${ob.bed}"></label></div>
    <div class="obn"><button class="btn" data-ob="1">قبلی</button><button class="pri" data-ob="3">بعدی</button></div>`);
   const L=obItems();if(!ob.pick){ob.pick=new Set(L.filter(x=>x.g==='پایه'&&x.h!=='tasks3'||x.i<(ob.goals.size>2?1:2)).map(x=>x.h))}
   const gs=[...new Set(L.map(x=>x.g))];
-  obShow(`${obDots()}<h1>پیشنهاد ما برای شروع</h1><p class="obp">هر کدام را نمی‌خواهی بردار. بعداً هم می‌شود کم و زیاد کرد.</p>
+  obShow(`${obDots()}<h1>پیشنهاد ما برای شروع</h1><p class="obp">بعداً هم می‌توانی عوضشان کنی.</p>
    ${gs.map(g=>`<div class="sec">${g}</div><div class="card mlist">${L.filter(x=>x.g===g).map(x=>{const t=libTime(x,ob.wake,ob.bed);return`<label class="sw2 obh"><span class="be">${x.e}</span><span class="bt"><b>${x.l}</b><small>${t?faT(t)+' · ':''}${x.tg&&x.tg<7?fa(x.tg)+' روز در هفته':'هر روز'}</small></span><input type="checkbox" data-pick="${x.h}" ${ob.pick.has(x.h)?'checked':''}></label>`}).join('')}</div>`).join('')}
    ${NATIVE?`<label class="sw2 card" style="padding:12px 16px"><span>🔔 صبح و شب یادآوری کن</span><input type="checkbox" id="obRem" ${ob.rem?'checked':''}></label>`:''}
    <div class="obn"><button class="btn" data-ob="2">قبلی</button><button class="pri" id="obDone">بزن بریم</button></div>`)}
@@ -44,7 +44,7 @@ function obFinish(){const L=obItems().filter(x=>ob.pick.has(x.h)),p=buildPack({i
 W.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='lgFile'||b.id==='obFile')return $('restoreFile').click();
   if(b.id==='lgBack')return doBackup();
-  if(b.id==='lgSkip'){legacySkip=true;obHide();return toast('از «آمار ← وارد کردن فایل» هر وقت خواستی واردش کن.')}
+  if(b.id==='lgSkip'){legacySkip=true;obHide();return toast('بعداً از «آمار» واردش کن.')}
   if(b.id==='lgNew'){if(b.dataset.arm||b.textContent.startsWith('مطمئنم')){ob={step:1,name:settings().name||'',goals:new Set(),wake:'07:30',bed:'23:30',pick:null,rem:true,legacy:true};return obStep()}return legacyGate(true)}
   if(b.dataset.goal){const g=b.dataset.goal;ob.goals.has(g)?ob.goals.delete(g):ob.goals.add(g);ob.pick=null;b.classList.toggle('on');b.setAttribute('aria-pressed',ob.goals.has(g));return}
   if(b.dataset.ob){if($('obName'))ob.name=$('obName').value.trim();if($('obW')){ob.wake=$('obW').value||ob.wake;ob.bed=$('obB').value||ob.bed}if(ob.legacy&&b.dataset.ob==='0'){ob=null;return legacyGate()}ob.step=+b.dataset.ob;return obStep()}
@@ -52,13 +52,13 @@ W.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return
 W.addEventListener('change',ev=>{const p=ev.target.dataset.pick;if(p)ev.target.checked?ob.pick.add(p):ob.pick.delete(p);if(ev.target.id==='obRem')ob.rem=ev.target.checked});
 
 /* ---------- آموزش: روی خود صفحه، قدم‌به‌قدم ---------- */
-const TOUR=[['.quickrow','هر وقت حست عوض شد','یک لمس برای ثبت حال، نوشتن، یا ابزارها: نفس آرام، باغ تمرکز، خاطره‌ها و بیشتر.'],
- ['.checkin,#ciOpen','صبح‌ها از اینجا شروع کن','خواب دیشب و حال صبح. کمتر از یک دقیقه طول می‌کشد.'],
- ['.sec-plan','برنامه‌ی روز تو','دایره‌ی کنار هر کار را بزن تا تیک بخورد. با زدن روی اسمش، ساعت و روزهایش را عوض می‌کنی.'],
- ['nav [data-v=feed]','دفتر','هر چه از «بنویس»، «امروز» یا ثبت حال وارد کنی، اینجا روزبه‌روز جمع می‌شود؛ با جست‌وجو و تقویم.'],
- ['nav [data-v=bucket]','باکت‌لیست','ایده، کتاب و فیلم، و لیست خرید. هر ایده را می‌توانی به یک روز برنامه بفرستی.'],
- ['nav [data-v=habits]','عادت‌ها','زنجیره و قدرت هر عادت. «پیشنهادها» ایده‌های آماده دارد.'],
- ['nav [data-v=stats]','آمار و تنظیمات','سال در پیکسل، خواب، دستاوردها، یادآورها و رمز. هفته‌ای یک بار هم از همین‌جا پشتیبان بگیر.']];
+const TOUR=[['.quickrow','هر وقت حست عوض شد','حالت را ثبت کن، بنویس یا ابزارها را باز کن.'],
+ ['.checkin,#ciOpen','صبح‌ها از اینجا شروع کن','خواب دیشب و حال صبح.'],
+ ['.sec-plan','برنامه‌ی روز تو','دایره: تیک. اسم: ویرایش.'],
+ ['nav [data-v=feed]','دفتر','همه‌ی نوشته‌ها و حال‌هایت اینجاست.'],
+ ['nav [data-v=bucket]','باکت‌لیست','ایده‌ها، کتاب، فیلم و خرید.'],
+ ['nav [data-v=habits]','عادت‌ها','پیشرفت عادت‌هایت را ببین.'],
+ ['nav [data-v=stats]','آمار و تنظیمات','نمودارها، یادآورها و پشتیبان‌گیری.']];
 let tourI=-1;
 function tour(){if(sheet)closeSheet();if(view!=='today'||cur!==today()){cur=today();show('today')}tourI=-1;$('tour').hidden=false;tourGo(1)}
 function tourGo(d){let i=tourI+d;while(TOUR[i]&&!document.querySelector(TOUR[i][0]))i+=d;if(i<0)return;if(!TOUR[i])return tourEnd();tourI=i;const[sel,h,t]=TOUR[i],el=document.querySelector(sel),fixed=!!el.closest('nav');

@@ -25,10 +25,10 @@ function bucketView(){if(bTab==='love'&&!loveOn())bTab='me';
     $('v-bucket').innerHTML=head+`<div class="card"><div class="inline" style="margin:0"><input class="field" id="mNew" aria-label="عنوان تازه" placeholder="اسم کتاب، فیلم، دوره…" enterkeyhint="done"><button class="btn" id="mAdd">افزودن</button></div>
       <div class="seg2b">${Object.entries(TY).map(([k,v])=>`<button class="${mTy===k?'on':''}" data-mty="${k}">${v[0]} ${v[1]}</button>`).join('')}</div></div>
      ${doing.length?`<div class="sec">▶️ در حال انجام</div><div class="card mlist">${doing.map(row).join('')}</div>`:''}
-     <div class="sec">📌 صف <small style="font-weight:500">${fa(todo.length)}</small></div>${todo.length?`<div class="card mlist">${todo.map(row).join('')}</div>`:'<div class="empty" style="padding:12px">چیزی در صف نیست. یکی از پیشنهادها را بردار یا اسمش را بالا بنویس.</div>'}
+     <div class="sec">📌 صف <small style="font-weight:500">${fa(todo.length)}</small></div>${todo.length?`<div class="card mlist">${todo.map(row).join('')}</div>`:'<div class="empty" style="padding:12px">هنوز چیزی در صف نیست.</div>'}
      ${sugg(SUGGEST.media[mTy],M.map(x=>x.t))}
      ${done.length?`<details class="sub"><summary>✅ تمام‌شده (${fa(done.length)})</summary><div class="card mlist">${done.map(row).join('')}</div></details>`:''}
-     ${PK.kind==='personal'?'<p class="note">کتابی که «در حال خواندن» است، اسمش در آیتم «کتاب خواندن» شب‌ها می‌آید.</p>':''}`;return}
+     ${PK.kind==='personal'?'<p class="note">کتابِ در حال خواندن در برنامه‌ی شب می‌آید.</p>':''}`;return}
   if(bTab==='shop'){const S=shopDoc().items,open=S.filter(x=>!x.done),got=S.filter(x=>x.done);
     $('v-bucket').innerHTML=head+`<div class="card"><div class="inline" style="margin:0"><input class="field" id="sNew" placeholder="مثلاً شیر، ۲ کیلو سیب" enterkeyhint="done"><button class="btn" id="sAdd">افزودن</button></div></div>
      ${open.length?`<div class="card shop">${open.map(x=>`<label class="si"><input type="checkbox" data-sdone="${x.id}"><span>${esc(x.t)}</span><button class="mx" data-sdel="${x.id}" aria-label="حذف">×</button></label>`).join('')}</div>`:'<div class="empty" style="padding:12px">لیست خرید خالی است.</div>'}
@@ -40,7 +40,7 @@ function bucketView(){if(bTab==='love'&&!loveOn())bTab='me';
   $('v-bucket').innerHTML=head+`<div class="card"><div class="inline" style="margin:0"><input class="field" id="bNew" placeholder="${love?'یک ایده‌ی دونفره…':'یک ایده یا تجربه…'}" enterkeyhint="done"><button class="btn" id="bAdd">افزودن</button></div></div>
   ${days.length?`<div class="sec">📅 در برنامه</div>${days.map(bucketRow).join('')}`:''}
   ${weeks.length?`<div class="sec">📌 برای هفته‌ها</div>${weeks.map(bucketRow).join('')}`:''}
-  <div class="sec">${love?'💞 ایده‌های دونفره':'💭 ایده‌ها'} <small style="font-weight:500">${fa(ideas.length)}</small></div>${ideas.length?ideas.map(bucketRow).join(''):'<div class="empty" style="padding:12px">هر ایده‌ای داری، در کادر بالا بنویس؛ بعد روز و ساعتش را بچین.</div>'}
+  <div class="sec">${love?'💞 ایده‌های دونفره':'💭 ایده‌ها'} <small style="font-weight:500">${fa(ideas.length)}</small></div>${ideas.length?ideas.map(bucketRow).join(''):'<div class="empty" style="padding:12px">اولین ایده‌ات را بالا بنویس.</div>'}
   ${sugg(love?SUGGEST.love:SUGGEST.me,items.map(x=>x.t))}
   ${done.length?`<div class="sec">✅ انجام‌شده <button class="btn sm" id="bShowDone">${showDone?'پنهان کن':'نشان بده ('+fa(done.length)+')'}</button></div>${showDone?done.map(bucketRow).join(''):''}`:''}`;
 }
@@ -80,7 +80,7 @@ function openBucket(id){const it=bucket().find(x=>x.id===id);if(!it)return;const
    <div class="times"><div><small>روز</small>${jdate('bD',sheet.k,0,3)}</div><label>ساعت<input class="field" type="time" id="bTm" value="${sheet.tm}"></label></div>
    <div class="lab">دسته و رنگ در پلنر</div><div class="colors">${Object.entries(CAT).map(([c,[n,col]])=>`<button data-bc="${c}" class="${sheet.c===c?'on':''}" style="background:${col}">${n}</button>`).join('')}</div></div>
   <div id="bWeek" ${sheet.mode==='week'?'':'hidden'}><div class="quick">${[[ws,'این هفته'],[shift(ws,7),'هفته‌ی بعد'],[shift(ws,14),'دو هفته‌ی بعد']].map(([w,l])=>`<button data-bw="${w}" class="${sheet.wk===w?'on':''}">${l}</button>`).join('')}</div>
-   <p class="note">در صفحه‌ی «امروز» همان هفته نشانش می‌دهم تا روزش را انتخاب کنی.</p></div>
+   <p class="note">همان هفته در «امروز» می‌آید.</p></div>
   ${placed(it)||it.wk?'<p style="margin:14px 0 0"><button class="btn sm" id="bBack">↩️ برگرداندن به فهرست ایده‌ها</button></p>':''}
   </div><div class="save"><div><button class="delb" id="bDel">🗑️ حذف</button><button class="pri" id="bSave">ذخیره</button></div></div>`)}
 function bucketClick(b){const s=sheet;

@@ -20,7 +20,7 @@ function checkinCard(k,d){
    <div class="moods sm ${s.q?'picked':''}">${sq}</div>
    <div class="times"><label>🛌 ساعت خواب<input class="field" type="time" data-sl="bed" value="${s.bed}"></label><label>⏰ ساعت بیداری<input class="field" type="time" data-sl="wake" value="${s.wake}"></label></div>
    ${dur?`<div class="dur">🛌 <b>${durTxt(dur)}</b> خواب ${dur<360?'😕 کم بود':dur>=420&&dur<=540?'👌':''}</div>`:''}
-   <p class="hint">اگر بعد از نیمه‌شب خوابیدی، همان ساعت واقعی را وارد کن.</p>
+   <p class="hint">ساعت واقعی را بزن، حتی بعد از نیمه‌شب.</p>
    <details class="sf" ${sfOpen||s.f.length?'open':''}><summary>چه چیزی روی خوابت اثر گذاشت؟ ${s.f.length?`<small>${fa(s.f.length)} مورد</small>`:''}</summary>
    <div class="acts">${SFACT.map(([key,l])=>`<button class="act ${SFACT_POS.has(key)?'pos':'neg'} ${s.f.includes(key)?'on':''}" data-sf="${key}" aria-pressed="${s.f.includes(key)}">${l}</button>`).join('')}</div></details>`
    :`<button class="sdone" id="ciOpen">${sumSleep}<span class="ed">✏️</span></button>`}
@@ -33,19 +33,19 @@ function weekCard(k){const w=weekStartOf(k),l=bucket().filter(x=>x.wk===w&&!plac
   return`<div class="card"><h2>📌 برای این هفته</h2>${l.map(it=>`<div class="bk" style="background:var(--chip)"><button class="t" data-bopen="${it.id}">${it.e} ${esc(it.t)}</button><button class="go" data-bopen="${it.id}">📅 بچین</button></div>`).join('')}</div>`}
 function chakraCard(k){const c=CHAKRA[wdOf(k)],r=(l,v)=>v?`<div class="dr"><span class="di">${l[0]}</span><div><small>${l[1]}</small><p>${esc(v)}</p></div></div>`:'';
   return`<details class="card acc chak" data-acc="chak" ${accState.chak?'open':''} style="--cc:${c.col}"><summary><span class="sw" style="--c:${c.col}" aria-hidden="true"></span><div class="st"><b>${c.e} چاکرای ${c.n} · ${c.cn}</b><small>مانترا ${esc(c.m)} · «${esc(c.sl)}»</small></div><span class="chev" aria-hidden="true"></span></summary>
-   <div class="chakbody" style="--c:${c.col}"><p class="note" style="margin:0 0 6px">🕉️ تمرین ذهن‌آگاهی و معنوی شخصی؛ بر پایه‌ی باور، نه توصیه‌ی علمی یا پزشکی.</p>${r(['🧘‍♀️','آسانا'],c.a)}${r(['✨','کارهای امروز'],c.d)}${r(['🍎','خوراکی هم‌رنگ'],c.f)}${r(['🌸','رایحه'],c.sc)}${r(['💎','سنگ'],c.st)}${r(['🌊','عنصر'],c.el)}${r(['🗣️','سوتراها'],c.s)}${r(['🙏','هوئوپونوپونو'],c.h)}</div></details>`}
+   <div class="chakbody" style="--c:${c.col}"><p class="note" style="margin:0 0 6px">بر پایه‌ی باور است، نه توصیه‌ی پزشکی.</p>${r(['🧘‍♀️','آسانا'],c.a)}${r(['✨','کارهای امروز'],c.d)}${r(['🍎','خوراکی هم‌رنگ'],c.f)}${r(['🌸','رایحه'],c.sc)}${r(['💎','سنگ'],c.st)}${r(['🌊','عنصر'],c.el)}${r(['🗣️','سوتراها'],c.s)}${r(['🙏','هوئوپونوپونو'],c.h)}</div></details>`}
 function mealCard(k,plan){if(!MW)return'';const items=plan.filter(x=>x.c==='food'&&!/زنجبیل/.test(x.l)||x.h==='omega'||x.h==='prep'||x.h==='cook');
   const ck=plan.filter(x=>x.h==='cook'||x.h==='prep'),w=wdOf(k);
   const cook=ck.length?ck.map(x=>faT(x.t)+' '+x.l).join(' · '):'🍲 امروز آشپزی در برنامه نیست';
   return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ برنامه‌ی غذایی امروز</b><small>${esc(cook)}${plan.some(x=>x.h==='omega')?' · 🐟 امگا۳':''}</small></div><span class="chev" aria-hidden="true"></span></summary>
    <ul class="ml">${items.map(x=>`<li><span class="tm">${faT(x.t)}</span><span>${x.e}</span><div><b>${esc(fill(x.l,k))}</b>${x.n?`<small>${esc(fill(x.n,k).split('\n')[0])}</small>`:''}</div></li>`).join('')}</ul>
-   <p class="note">برای رسپی کامل، روی همان وعده در «برنامه‌ی امروز» بزن. ${PLATE}.</p></details>`}
+   <p class="note">رسپی هر وعده در «برنامه‌ی امروز» است. ${PLATE}.</p></details>`}
 function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,full=!isT||planAll||plan.length<=7;let list=plan,hidden=0;
   if(!full){const ni=plan.findIndex(x=>x.id===nowId),from=Math.max(ni,0),next=plan.slice(from).filter((x,i)=>i===0&&ni>=0||!isOn(x)).slice(0,5);list=next.length?next:plan.slice(-3);hidden=plan.slice(0,from).filter(x=>!isOn(x)).length}
   const doneN=plan.filter(isOn).length;
   return`<div class="card sec-plan"><h2>🗓️ ${isT?(full?'برنامه‌ی امروز':'الان و بعدش'):'برنامه‌ی این روز'} <small>${fa(doneN)} از ${fa(plan.length)} انجام شد</small></h2>
    ${hidden?`<button class="ghost" id="planAll">کارهای قبل از این ساعت (${fa(hidden)})</button>`:''}
-   ${plan.length?`<ul class="tl">${list.map(x=>{const c=x.col||(CAT[x.c]||CAT.rest)[1],on=isOn(x);return`<li class="it ${on?'done':''} ${x.id===nowId?'now':''}" style="--c:${c}"><span class="tm">${faT(x.t)}</span><span class="em">${x.e||'•'}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button><button class="ck ${on?'on':''}" data-ck="${x.id}" aria-label="${esc(fill(x.l,k))} انجام شد" aria-pressed="${on}">${on?'✓':''}</button></li>`}).join('')}</ul>`:`<div class="empty" style="padding:8px 0 14px">این روز هنوز برنامه‌ای ندارد. از پیشنهادها شروع کن یا کار خودت را بنویس.</div>`}
+   ${plan.length?`<ul class="tl">${list.map(x=>{const c=x.col||(CAT[x.c]||CAT.rest)[1],on=isOn(x);return`<li class="it ${on?'done':''} ${x.id===nowId?'now':''}" style="--c:${c}"><span class="tm">${faT(x.t)}</span><span class="em">${x.e||'•'}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button><button class="ck ${on?'on':''}" data-ck="${x.id}" aria-label="${esc(fill(x.l,k))} انجام شد" aria-pressed="${on}">${on?'✓':''}</button></li>`}).join('')}</ul>`:`<div class="empty" style="padding:8px 0 14px">هنوز برنامه‌ای نداری.</div>`}
    <div class="row2"><button class="btn sm" id="addItem">➕ کار تازه</button><button class="btn sm" data-lib="plan">💡 پیشنهادها</button>${isT&&plan.length>7?`<button class="btn sm" id="planTgl">${full?'فقط الان و بعدش':`کل برنامه (${fa(plan.length)})`}</button>`:''}</div>
    ${d.plan?`<p style="text-align:center;margin:8px 0 0"><button class="btn sm" id="resetDay">↩️ بازگردانی برنامه‌ی معمول ${WD[wdOf(k)]}</button></p>`:''}</div>`}
 function todayView(){
@@ -74,7 +74,7 @@ function todayView(){
    ${d.tasks.map((x,n)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-day="tasks.${n}.d" ${x.d?'checked':''} aria-label="هدف ${fa(n+1)} انجام شد"><input class="field" data-day="tasks.${n}.t" value="${esc(x.t)}" aria-label="کار مهم ${fa(n+1)}" placeholder="${['کار مهم اول','کار مهم دوم','کار مهم سوم'][n]}"></div>`).join('')}</div>
   ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&hr<12&&gratN<3)}
   ${trackCard(k,d)}
-  ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار با دست بنویس. آیتم‌هایش در برنامه‌ی امروز هست.</p></div>`:''}
+  ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
   ${weekCard(k)}
   ${mealCard(k,plan)}
   ${skyCard(k)}
@@ -102,7 +102,7 @@ $('v-today').addEventListener('input',ev=>{const f=ev.target.dataset.day;if(!f)r
   const v=ev.target.type==='checkbox'?ev.target.checked:ev.target.value;setPath(d,f,v);
   if(ev.target.type==='checkbox'){saveDay(cur,d);rerender()}else saveDayLater(cur,d)});
 $('v-today').addEventListener('change',ev=>{const f=ev.target.dataset.sl;if(!f)return;const d=dayDoc(cur),was=ciDone(cur,d);d.sleep[f]=ev.target.value;saveDay(cur,d);if(!was&&ciDone(cur,d)&&ciOpen!==cur)toast('✓ خواب و حال صبح ثبت شدند.');
-  if(f==='wake'&&autoOn(d,'wake',cur)&&!d.habits.wake)toast('☀️ ساعت بیداری ثبت شد و عادت بیداری تیک خورد.');rerender()});
+  if(f==='wake'&&autoOn(d,'wake',cur)&&!d.habits.wake)toast('☀️ بیداری ثبت شد.');rerender()});
 $('v-today').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=dayDoc(cur);
   if(b.id==='planAll'||b.id==='planTgl'){planAll=b.id==='planAll'||!planAll;return rerender()}
@@ -119,7 +119,7 @@ $('v-today').addEventListener('click',ev=>{
   if(b.dataset.am){const n=+b.dataset.am,id=amId(cur),e=docs.get(id);
     const ts=e?e.ts:(cur===today()?Date.now():new Date(dateOf(cur).setHours(8,0,0,0)).getTime());
     put(id,{...(e||{}),ts,mood:n,acts:e?.acts||[],note:e?.note||'',grat:e?.grat||['','','']});toast(`حال صبحت ثبت شد: ${MOODS[n][2]} ${MOODS[n][0]}`);if(!e&&ciDone(cur,d))ciOpen=null;return rerender()}
-  if(b.id==='toMem'){if(!d.lgood.trim())return toast('اول بنویس امروز چه چیزی خوب بود.');const L=loveDoc(),m=L.mem.find(x=>x.day===cur);if(m)m.t=d.lgood;else L.mem.push({id:Date.now().toString(36),k:cur,day:cur,e:'🌟',t:d.lgood});put('love',L);toast('📦 ذخیره شد. از «ابزارها ← خاطره‌ها» می‌بینی‌اش.');return}
+  if(b.id==='toMem'){if(!d.lgood.trim())return toast('اول بنویس امروز چه چیزی خوب بود.');const L=loveDoc(),m=L.mem.find(x=>x.day===cur);if(m)m.t=d.lgood;else L.mem.push({id:Date.now().toString(36),k:cur,day:cur,e:'🌟',t:d.lgood});put('love',L);toast('📦 در خاطره‌ها ذخیره شد.');return}
   if(b.dataset.lm){const n=+b.dataset.lm;d.lmood=d.lmood===n?0:n;saveDay(cur,d);return rerender()}
   if(b.dataset.cup){const n=+b.dataset.cup;d.water=d.water===n?n-1:n;saveDay(cur,d);if(d.water===8)toast('💧 ۸ لیوان آب کامل شد.');return rerender()}
   if(b.dataset.ck){const x=planFor(cur).find(i=>i.id===b.dataset.ck);if(!x)return;

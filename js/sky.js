@@ -58,7 +58,7 @@ function skyDay(k){const N=natal();if(!N)return null;const a=dayStart(k),b=dayEn
   const pts=Object.keys(N.p).filter(p=>N.b.t||p!=='moon');
   for(const p of pts)for(const[ang,kind,w]of ASP)for(const s of ang%180?[1,-1]:[1]){const d=n360(N.p[p]+s*ang-la);if(d<span)L.push({tr:'moon',p,kind,w,at:moonAt(N.p[p]+s*ang,a+d/span*864e5),v:weight('moon',p,kind)})}
   for(const tr of['sun','mercury','venus','mars','jupiter','saturn']){const l=planetLon(tr,noon);for(const p of pts)for(const[ang,kind,w]of ASP)if(Math.abs(Math.abs(n180(l-N.p[p]))-ang)<1)L.push({tr,p,kind,w,v:weight(tr,p,kind)*1.5})}
-  const score=L.reduce((x,y)=>x+y.v,0),tone=score>=1.5?['🌤️','روان','برای کارهای مهم و دیدار با آدم‌ها روز خوبی به نظر می‌رسد.']:score<=-1.5?['🌧️','حساس','امروز کمتر به خودت سخت بگیر و برای کارها وقت بیشتری بگذار.']:['⛅','متعادل','ترکیبی از هر دو؛ با سرعت خودت پیش برو.'];
+  const score=L.reduce((x,y)=>x+y.v,0),tone=score>=1.5?['🌤️','روان','روز خوبی برای کارهای مهم و دیدارهاست.']:score<=-1.5?['🌧️','حساس','امروز به خودت سخت نگیر.']:['⛅','متعادل','ترکیبی از هر دو؛ با سرعت خودت پیش برو.'];
   const h=n360((signOf(moonLon(noon))-N.base)*30)/30;L.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)||(x.at||0)-(y.at||0));return{L,tone,h:HOUSE[Math.round(h)],hn:Math.round(h)+1,N}}
 /* مقایسه با حال‌های ثبت‌شده‌ی خود کاربر */
 function scorpioMood(){const a=[],b=[];dayMood().forEach((m,k)=>(scorpio(k)?.full?a:scorpio(k)?null:b)?.push(m));const av=x=>x.reduce((p,q)=>p+q,0)/x.length;return{n:a.length,a:a.length?av(a):0,b:b.length?av(b):0,ok:a.length>=6&&b.length>=20}}
@@ -71,22 +71,22 @@ function skyCard(k){const noon=dayStart(k)+432e5,sc=scorpio(k),S=skyDay(k),ph=ph
    ${S?`<div class="skyt"><span>${S.tone[0]}</span><div><b>${mine} برای تو: ${S.tone[1]}</b><p>${S.tone[2]}</p></div></div>
     <div class="dr"><span class="di">🏠</span><div><small>تمرکز روز</small><p><b>${S.h[0]}.</b> ${S.h[1]}</p></div></div>
     ${S.L.slice(0,3).map(x=>`<div class="dr"><span class="di">${BODY[x.p][0]}</span><div><small>${BODY[x.tr][1]} ${x.w} ${BODY[x.p][1]} تولدت${x.at?' · حدود '+skyTime(x.at):''}</small><p>${BODY[x.p][2]} ${aspText[x.kind]}.</p></div></div>`).join('')}`
-   :`<p class="note" style="margin:0 0 10px">با تاریخ، ساعت و شهر تولدت، حال‌وهوای هر روز بر اساس چارت خودت هم اینجا می‌آید.</p>`}
+   :`<p class="note" style="margin:0 0 10px">چارت تولدت را بساز تا حال‌وهوای روزت را ببینی.</p>`}
    <button class="btn sm" data-act="sky">${S?'🪐 چارت من و روزهای بعد':'🪐 ساختن چارت تولد'}</button>
-   <p class="note" style="margin:10px 0 0">بر پایه‌ی باور و سنت است، نه پیش‌بینی علمی.</p></div>`,false)}
+   <p class="note" style="margin:10px 0 0">بر پایه‌ی باور است، نه علم.</p></div>`,false)}
 const skyChip=k=>scorpio(k)&&!(settings().offSec||[]).includes('sky')?'<button class="btn sm skychip" data-act="sky">🦂 قمر در عقرب</button>':'';
 function openSky(edit){const b=settings().birth,N=natal(),form=edit||!N,M=scorpioMood();sheet={kind:'sky'};
   openSheet(`<div class="wrap"><div class="top"><h1 style="margin:0">🪐 آسمان و چارت من</h1><button class="x" data-close aria-label="بستن">×</button></div>
   ${form?`<div class="card" style="margin-top:16px"><div class="lab" style="margin-top:0">تاریخ تولد</div>${jdate('skD',b?.k||sameDay(1375,1,1),100,0)}
-    <div class="lab">ساعت تولد</div><input class="field" type="time" id="skT" value="${b?.t||''}" aria-label="ساعت تولد"><p class="note" style="margin:6px 0 0">اگر نمی‌دانی، خالی بگذار. فقط طالع حساب نمی‌شود.</p>
+    <div class="lab">ساعت تولد</div><input class="field" type="time" id="skT" value="${b?.t||''}" aria-label="ساعت تولد"><p class="note" style="margin:6px 0 0">نمی‌دانی؟ خالی بگذار.</p>
     <div class="lab">شهر تولد</div><select class="field" id="skC" aria-label="شهر تولد">${CITIES.map(c=>`<option ${c[0]===(b?.c||'تهران')?'selected':''}>${c[0]}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">شهرت نیست؟ نزدیک‌ترین شهر را انتخاب کن.</p>
-    <button class="pri" id="skSave" style="width:100%;margin-top:14px">ذخیره</button><p class="note" style="margin:10px 0 0">🔒 فقط روی همین دستگاه و در فایل پشتیبانت می‌ماند.</p></div>`
+    <button class="pri" id="skSave" style="width:100%;margin-top:14px">ذخیره</button><p class="note" style="margin:10px 0 0">🔒 فقط روی گوشی خودت می‌ماند.</p></div>`
   :`<div class="sky3">${[['sun','خورشید'],['moon','ماه'],...(N.p.asc!=null?[['asc','طالع']]:[])].map(([p,l])=>`<div><span>${SIGNS[signOf(N.p[p])][0]}</span><b>${p==='moon'&&N.moon2?N.moon2.map(i=>SIGNS[i][1]).join(' یا '):SIGNS[signOf(N.p[p])][1]}</b><small>${l}</small></div>`).join('')}</div>
    <div class="card">${['mercury','venus','mars','jupiter','saturn'].map(p=>`<div class="tr"><div><b>${BODY[p][0]} ${BODY[p][1]}</b><small>${BODY[p][2]}</small></div><span>${sgn(N.p[p])} ${fa(Math.floor(N.p[p]%30))}°</span></div>`).join('')}
     <div class="row2" style="margin-top:12px"><button class="btn sm" id="skEdit">✏️ ویرایش</button><button class="btn sm" id="skDel">🗑️ پاک کردن</button></div></div>
    <div class="sec">هفت روز آینده</div><div class="card">${[0,1,2,3,4,5,6].map(i=>{const k=shift(today(),i),S=skyDay(k);return`<div class="tr"><div><b>${i?fmt(k,{weekday:'long'}):'امروز'} ${scorpio(k)?'🦂':''}</b><small>${S.h[0]}</small></div><span>${S.tone[0]} ${S.tone[1]}</span></div>`}).join('')}</div>`}
-  <div class="sec">🦂 قمر در عقرب‌های بعدی</div><div class="card">${nextScorpio(4).map(x=>`<div class="tr"><div><b>${fmt(keyOf(new Date(x.from)),{day:'numeric',month:'long'})} تا ${fmt(keyOf(new Date(x.to)),{day:'numeric',month:'long'})}</b><small>${skyWhen(x.from)}<br>تا ${skyWhen(x.to)}</small></div></div>`).join('')}<p class="note" style="margin:10px 0 0">بر اساس برج عقرب و به ساعت همین دستگاه. بعضی تقویم‌ها و مراجع، صورت فلکی عقرب را ملاک می‌گیرند که زمانش فرق دارد.</p></div>
-  <div class="card"><b>📊 حال خودت در این روزها</b><p class="note" style="margin:6px 0 0">${M.ok?`میانگین حالت در ${fa(M.n)} روز قمر در عقرب ${fa(M.a.toFixed(1))} از ۵ بوده و در بقیه‌ی روزها ${fa(M.b.toFixed(1))}.${Math.abs(M.a-M.b)<.3?' فرق چندانی ندارد.':' این فقط هم‌زمانی است، نه علت.'}`:`بعد از چند ماه ثبت حال، اینجا می‌بینی که این روزها واقعاً برایت فرقی دارند یا نه.`}</p></div></div>`)}
+  <div class="sec">🦂 قمر در عقرب‌های بعدی</div><div class="card">${nextScorpio(4).map(x=>`<div class="tr"><div><b>${fmt(keyOf(new Date(x.from)),{day:'numeric',month:'long'})} تا ${fmt(keyOf(new Date(x.to)),{day:'numeric',month:'long'})}</b><small>${skyWhen(x.from)}<br>تا ${skyWhen(x.to)}</small></div></div>`).join('')}<p class="note" style="margin:10px 0 0">بر اساس برج عقرب. ساعت بعضی تقویم‌ها فرق دارد.</p></div>
+  <div class="card"><b>📊 حال خودت در این روزها</b><p class="note" style="margin:6px 0 0">${M.ok?`حالت در ${fa(M.n)} روز قمر در عقرب: ${fa(M.a.toFixed(1))} از ۵. بقیه‌ی روزها: ${fa(M.b.toFixed(1))}.${Math.abs(M.a-M.b)<.3?' فرق چندانی ندارد.':' این فقط هم‌زمانی است، نه علت.'}`:`بعد از چند ماه می‌بینی این روزها برایت فرق دارند یا نه.`}</p></div></div>`)}
 ACT.sky=()=>openSky();
 $('sheet').addEventListener('click',ev=>{if(sheet?.kind!=='sky')return;const b=ev.target.closest('button');if(!b)return;
   if(b.id==='skSave'){const k=$('skD').value;if(!k||k>today())return toast('تاریخ تولد درست نیست.');setSettings({birth:{k,t:$('skT').value.slice(0,5),c:$('skC').value}});openSky();refresh();toast('✓ چارتت ساخته شد.')}
