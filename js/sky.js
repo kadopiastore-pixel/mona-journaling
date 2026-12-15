@@ -65,8 +65,8 @@ function scorpioMood(){const a=[],b=[];dayMood().forEach((m,k)=>(scorpio(k)?.ful
 
 /* ---------- نمایش ---------- */
 function skyCard(k){const noon=dayStart(k)+432e5,sc=scorpio(k),S=skyDay(k),ph=phaseOf(noon),mine=k===today()?'امروز':'این روز';
-  const sub=[S?`حال‌وهوای چارتت: ${S.tone[1]}`:'',`ماه در ${SIGNS[signOf(moonLon(noon))][1]}`].filter(Boolean).join(' · ');
-  return acc('sky','sec-sky',sc?'#b91c1c':'#4f46e5',sc?'🦂 قمر در عقرب':`${ph[0]} آسمان ${mine}`,sub,`<div>
+  const sub=[sc?'🦂 قمر در عقرب':'',S?S.tone[1]:'',`ماه در ${SIGNS[signOf(moonLon(noon))][1]}`].filter(Boolean).join(' · ');
+  return acc('sky','sec-sky',sc?'#b91c1c':'#4f46e5',`${ph[0]} حال‌وهوای ${mine} از نگاه ستاره‌ها`,sub,`<div>
    ${sc?`<div class="skyb"><b>🦂 قمر در عقرب</b><p>از ${skyWhen(sc.from,k)}<br>تا ${skyWhen(sc.to,k)}</p></div>`:''}
    ${S?`<div class="skyt"><span>${S.tone[0]}</span><div><b>${mine} برای تو: ${S.tone[1]}</b><p>${S.tone[2]}</p></div></div>
     <div class="dr"><span class="di">🏠</span><div><small>تمرکز روز</small><p><b>${S.h[0]}.</b> ${S.h[1]}</p></div></div>
@@ -74,7 +74,6 @@ function skyCard(k){const noon=dayStart(k)+432e5,sc=scorpio(k),S=skyDay(k),ph=ph
    :`<p class="note" style="margin:0 0 10px">چارت تولدت را بساز تا حال‌وهوای روزت را ببینی.</p>`}
    <button class="btn sm" data-act="sky">${S?'🪐 چارت من و روزهای بعد':'🪐 ساختن چارت تولد'}</button>
    <p class="note" style="margin:10px 0 0">بر پایه‌ی باور است، نه علم.</p></div>`,false)}
-const skyChip=k=>scorpio(k)&&!(settings().offSec||[]).includes('sky')?'<button class="btn sm skychip" data-act="sky">🦂 قمر در عقرب</button>':'';
 function openSky(edit){const b=settings().birth,N=natal(),form=edit||!N,M=scorpioMood();sheet={kind:'sky'};
   openSheet(`<div class="wrap"><div class="top"><h1 style="margin:0">🪐 آسمان و چارت من</h1><button class="x" data-close aria-label="بستن">×</button></div>
   ${form?`<div class="card" style="margin-top:16px"><div class="lab" style="margin-top:0">تاریخ تولد</div>${jdate('skD',b?.k||sameDay(1375,1,1),100,0)}

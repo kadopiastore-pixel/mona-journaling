@@ -1,6 +1,7 @@
 /* ---------- امروز ---------- */
 const myName=()=>(settings().name??PK.name??'').trim();
-function greet(k){if(k!==today())return'🌅 مرور این روز';const h=new Date().getHours(),n=myName()?' '+esc(myName()):'';return h<5?`🌙 هنوز بیداری${n}؟`:h<12?`☀️ صبح بخیر${n}`:h<17?`🌤️ روزت بخیر${n}`:h<20?`🌇 عصر بخیر${n}`:`🌙 شب بخیر${n}`}
+function greet(k){if(k!==today())return['مرور این روز','s4'];const h=new Date().getHours(),n=myName()?' '+esc(myName()):'';return h<5?[`هنوز بیداری${n}؟`,'m3']:h<12?[`سلام${n}، صبح بخیر`,'s5']:h<17?[`سلام${n}، روزت بخیر`,'s4']:h<20?[`سلام${n}، عصر بخیر`,'s4']:[`سلام${n}، شب بخیر`,'m4']}
+const hello=k=>{const[t,i]=greet(k);return`<div class="hello"><img src="icons/st/${i}.svg" alt="" draggable="false"><b>${t}</b></div>`};
 /* باز و بسته بودن کارت‌ها بعد از هر تیک حفظ می‌شود */
 const accState={};document.addEventListener('toggle',e=>{const a=e.target.dataset&&e.target.dataset.acc;if(a)accState[a]=e.target.open},true);
 const acc=(k,cls,col,title,small,body,def)=>`<details class="card acc ${cls}" data-acc="${k}" ${(accState[k]??def)?'open':''}><summary><span class="sw" style="--c:${col}" aria-hidden="true"></span><div class="st"><b>${title}</b><small>${small}</small></div><span class="chev" aria-hidden="true"></span></summary>${body}</details>`;
@@ -15,7 +16,7 @@ function checkinCard(k,d){
   const sq=[5,4,3,2,1].map(n=>`<button class="mood ${s.q===n?'on':''}" data-sq="${n}" aria-pressed="${s.q===n}"><span class="fe" style="--fc:var(${MOODS[n][1]})">${svgFace(n,true)}</span>${SLEEPQ[n][0]}</button>`).join('');
   const mood=[5,4,3,2,1].map(n=>`<button class="mood ${am?.mood===n?'on':''}" data-am="${n}" aria-pressed="${am?.mood===n}">${face(n,44)}${MOODS[n][0]}</button>`).join('');
   const sleepOpen=!slDone||ciOpen===k;
-  return`<div class="card checkin"><div class="greet">${greet(k)}</div>
+  return`<div class="card checkin">
    ${sleepOpen?`<div class="ciq">😴 ${isT?'دیشب چطور خوابیدی؟':'خواب شب قبل چطور بود؟'}</div>
    <div class="moods sm ${s.q?'picked':''}">${sq}</div>
    <div class="times"><label>🛌 ساعت خواب<input class="field" type="time" data-sl="bed" value="${s.bed}"></label><label>⏰ ساعت بیداری<input class="field" type="time" data-sl="wake" value="${s.wake}"></label></div>
@@ -62,43 +63,41 @@ function todayView(){
   <div class="daynav"><button class="rnd" id="dNext" aria-label="روز بعد">›</button><div class="c"><b>${isT?'امروز، ':''}${fmt(k,{weekday:'long'})}</b><small>${fmt(k,{day:'numeric',month:'long',year:'numeric'})}</small></div><button class="rnd" id="dPrev" aria-label="روز قبل">‹</button></div>
   ${!isT?`<p style="text-align:center;margin:-6px 0 10px"><button class="btn sm" id="dToday">برگشت به امروز</button></p>`:''}
   ${installEvt&&!standalone&&!NATIVE?`<div class="card install"><span style="font-size:26px">📲</span><p><b>نصب روی گوشی</b></p><button class="btn sm" id="doInstall">نصب</button></div>`:''}
-  ${skyChip(k)?`<p style="text-align:center;margin:-6px 0 12px">${skyChip(k)}</p>`:''}
   ${legacyCard()}
   ${isT?backupNudge():''}
+  ${hello(k)}
   ${isT?focusChip():''}
   <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
   ${checkinCard(k,d)}
+  ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&gratN<3)}
+  ${skyCard(k)}
   <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>
+  <div class="sec day">برای امروز</div>
   ${importantCard(k)}
-  <div class="sec day">کارها</div>
   <div class="card sec-tasks"><h2>🎯 سه کار مهم ${isT?'امروز':''} <small>${fa(d.tasks.filter(x=>x.t&&x.d).length)} از ۳</small></h2>
    ${d.tasks.map((x,n)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-day="tasks.${n}.d" ${x.d?'checked':''} aria-label="هدف ${fa(n+1)} انجام شد"><input class="field" data-day="tasks.${n}.t" value="${esc(x.t)}" aria-label="کار مهم ${fa(n+1)}" placeholder="${['کار مهم اول','کار مهم دوم','کار مهم سوم'][n]}"></div>`).join('')}</div>
-  ${planCard(k,d,plan,isOn,nowId)}
-  ${weekCard(k)}
-  <div class="sec day">بدن</div>
-  ${mealCard(k,plan)}
   <div class="card sec-water"><h2>💧 نوشیدن آب <small>${fa(d.water)} از ۸${hasWarm&&ginger?' + 🍯':''}</small></h2>
    ${hasWarm?`<button class="warmd ${ginger?'on':''}" id="gingerCup" aria-pressed="${ginger}"><span>🍯</span><div><b>آب ولرم با لیمو، عسل و زنجبیل</b><small>${ginger?'نوشیدم':'یک لیوان، جدا از ۸ لیوان آب'}</small></div><i aria-hidden="true">${ginger?'✓':''}</i></button>`:''}
    <div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div>${hasWarm?'':'<button class="ghost" id="addWarm">➕ آب ولرم با لیمو و عسل</button>'}</div>
-  ${trackCard(k,d)}
-  <div class="sec day">ذهن و دل</div>
-  ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&hr<12&&gratN<3)}
-  ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
+  ${mealCard(k,plan)}
   ${chakraCard(k)}
-  ${skyCard(k)}
-  <div class="sec day">پایان روز</div>
+  ${planCard(k,d,plan,isOn,nowId)}
+  ${weekCard(k)}
+  ${trackCard(k,d)}
+  ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
+  <div class="sec day">شب</div>
+  <div class="card lsec"><h2>💞 امشب بین ما</h2>
+    <div class="lmood">${LM.map((e,n)=>`<button data-lm="${n+1}" class="${d.lmood===n+1?'on':''}" aria-pressed="${d.lmood===n+1}" aria-label="حال رابطه ${fa(n+1)} از ۵">${lmFace(n+1)}</button>`).join('')}</div>
+    <div class="lab">🌟 امروز چه چیزی بین ما خوب بود؟</div><textarea class="field" data-day="lgood" placeholder="یک لحظه، یک حرف یا یک کار کوچک">${esc(d.lgood)}</textarea><button class="btn sm" id="toMem" style="margin-top:6px;color:#e11d48">📦 ذخیره در خاطره‌ها</button>
+    <div class="lab">🌧️ چه چیزی می‌توانست بهتر باشد؟</div><textarea class="field" data-day="lbad" placeholder="بدون قضاوت، فقط بنویس">${esc(d.lbad)}</textarea></div>
   ${promptCard(k)}
   ${onThisDay(k)}
   ${acc('night','sec-night','#64748b','🌙 مرور شب',nightN?`${fa(nightN)} بخش نوشته شده`:'یک جمله هم کافی است',`<div>
    ${nq.map(([key,l])=>`<div class="lab">${l}</div><textarea class="field" data-day="${key}" aria-label="${l}">${esc(d[key]||'')}</textarea>`).join('')}
-   <div class="lab">📝 هر چیزی را که دوست داری، اینجا بنویس</div><textarea class="field" data-day="note" aria-label="یادداشت آزاد">${esc(d.note)}</textarea>
-   <div class="lsec"><div class="q" style="margin:0 0 8px">💞 امشب بین ما</div>
-    <div class="lmood">${LM.map((e,n)=>`<button data-lm="${n+1}" class="${d.lmood===n+1?'on':''}" aria-pressed="${d.lmood===n+1}" aria-label="حال رابطه ${fa(n+1)} از ۵">${e}</button>`).join('')}</div>
-    <div class="lab">🌟 امروز چه چیزی بین ما خوب بود؟</div><textarea class="field" data-day="lgood" placeholder="یک لحظه، یک حرف یا یک کار کوچک">${esc(d.lgood)}</textarea><button class="btn sm" id="toMem" style="margin-top:6px;color:#e11d48">📦 ذخیره در خاطره‌ها</button>
-    <div class="lab">🌧️ چه چیزی می‌توانست بهتر باشد؟</div><textarea class="field" data-day="lbad" placeholder="بدون قضاوت، فقط بنویس">${esc(d.lbad)}</textarea></div></div>`,night||!isT)}`;
+   <div class="lab">📝 هر چیزی را که دوست داری، اینجا بنویس</div><textarea class="field" data-day="note" aria-label="یادداشت آزاد">${esc(d.note)}</textarea></div>`,night||!isT)}`;
   applyHidden();
 }
-const SECS=[['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['tasks','🎯 سه کار مهم','.sec-tasks'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['water','💧 نوشیدن آب','.sec-water'],['track','📏 ردیاب‌های من','.sec-tr'],['grat','🙏 شکرگزاری روز','.sec-grat'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['chakra','🕉️ کارت چاکرا','.chak'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['prompt','💭 سؤال روز','.sec-prompt'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec']];
+const SECS=[['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['grat','🙏 شکرگزاری روز','.sec-grat'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['tasks','🎯 سه کار مهم','.sec-tasks'],['water','💧 نوشیدن آب','.sec-water'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['chakra','🕉️ کارت چاکرا','.chak'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['track','📏 ردیاب‌های من','.sec-tr'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['love','💞 امشب بین ما','.lsec'],['prompt','💭 سؤال روز','.sec-prompt'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['night','🌙 مرور شب','.sec-night']];
 const secOk=k=>k==='meal'?!!MW:k==='m369'?!!M369:true;
 function applyHidden(){const off=settings().offSec||[];SECS.forEach(([k,,sel])=>{if(off.includes(k))document.querySelectorAll('#v-today '+sel.split(',').join(',#v-today ')).forEach(el=>el.remove())});
   /* عنوان گروهی که چیزی زیرش نمانده */document.querySelectorAll('#v-today .sec.day').forEach(h=>{const n=h.nextElementSibling;if(!n||n.matches('.sec.day'))h.remove()})}

@@ -93,7 +93,7 @@ function dayCard(k,l){const d=dayDoc(k),t=today(),lab=k===t?'امروز':k===shi
    ${hasSleep(d.sleep)?row('😴','خواب',sleepLine(d.sleep)):''}
    ${row('📏','ردیاب‌ها',trs)}${row('🎯','نیت',d.intent)}${row('✅','کارهای مهم',d.tasks.filter(x=>x.t).map(x=>(x.d?'✓ ':'○ ')+x.t).join('، '))}${row('🙏','شکرگزاری',d.grat.filter(Boolean).join('، '))}
    ${row('🌟','لحظه‌ی خوب',d.good)}${row('💭','ذهنم درگیر بود',d.mind)}${row('📚','یاد گرفتم',d.learn)}${row('🚀','برای فردا',d.tomorrow)}${row('📝','یادداشت',d.note)}
-   ${d.lmood||d.lgood||d.lbad?`<div class="dl lovebg">${d.lmood?`<span class="dlm">${LM[d.lmood-1]}</span>`:''}<div><small style="color:#be185d;font-weight:700;font-size:12px">💞 بین ما</small>${d.lgood?`<p>🌟 ${esc(d.lgood)}</p>`:''}${d.lbad?`<p>🌧️ ${esc(d.lbad)}</p>`:''}</div></div>`:''}
+   ${d.lmood||d.lgood||d.lbad?`<div class="dl lovebg">${d.lmood?`<span class="dlm">${lmFace(d.lmood)}</span>`:''}<div><small style="color:#be185d;font-weight:700;font-size:12px">💞 بین ما</small>${d.lgood?`<p>🌟 ${esc(d.lgood)}</p>`:''}${d.lbad?`<p>🌧️ ${esc(d.lbad)}</p>`:''}</div></div>`:''}
    ${jrOf(k).map(jrCard).join('')}
    ${ms.filter(e=>e.note||e.acts?.length||e.emo?.length||e.photo).map(e=>`<button class="dm" data-e="${e.id}">${face(e.mood,26)}<div><small>${MOODS[e.mood][0]}${e.emo?.length?' · '+esc(e.emo.join('، ')):''} · ${timeOf(e.ts)}</small>${e.acts?.length?`<div class="tags">${e.acts.map(a=>`<span class="tag">${esc(actLabel(a))}</span>`).join('')}</div>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${phTag(e.photo)}</div></button>`).join('')}
    ${hasPage(d)?`<button class="dopen" data-page="${k}">باز کردن این روز ‹</button>`:''}</div>`}

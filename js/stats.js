@@ -49,19 +49,19 @@ function sleepCard(ks,dm){
   const fc={};rows.forEach(([,s])=>s.f.forEach(f=>fc[f]=(fc[f]||0)+1));const topF=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const fl=topF.length?`<div class="lab" style="margin-top:14px">بیشترین اثر روی خوابت (۳۰ روز)</div>${topF.map(([f,c])=>`<div class="hrow"><span>${esc((SFACT.find(x=>x[0]===f)||[,f])[1])}</span><div class="hbar"><span style="width:${c/Math.max(withQ.length,withD.length,1)*100}%;background:var(${SFACT_POS.has(f)?'--m5':'--m2'})"></span></div><b>${fa(c)}</b></div>`).join('')}`:'';
   return`<div class="card"><h2>😴 خواب <small>۳۰ روز اخیر</small></h2>
-   <div class="big"><div><b>${durShort(avgD)}</b><small>میانگین مدت</small></div><div><b>${avgQ?SLEEPQ[Math.round(avgQ)][1]+' '+fa(avgQ.toFixed(1)):'—'}</b><small>میانگین کیفیت از ۵</small></div><div><b>${fa(new Set([...withD,...withQ].map(([k])=>k)).size)}</b><small>شب ثبت‌شده</small></div></div>
+   <div class="big"><div><b>${durShort(avgD)}</b><small>میانگین مدت</small></div><div><b>${avgQ?svgFace(Math.round(avgQ),true)+' '+fa(avgQ.toFixed(1)):'—'}</b><small>میانگین کیفیت از ۵</small></div><div><b>${fa(new Set([...withD,...withQ].map(([k])=>k)).size)}</b><small>شب ثبت‌شده</small></div></div>
    <div class="lab">۱۴ شب اخیر · ارتفاع = مدت خواب، رنگ = کیفیت</div>
    <div class="sbars"><div class="goal" style="bottom:${18+Math.round(480/H*120)}px"><span>۸ ساعت</span></div>${bars}</div>
    ${ins}${fl}</div>`}
 function loveStats(ks){const t=today(),last=ks.slice(-14),rows=ks.slice().reverse().map(k=>[k,dayDoc(k)]).filter(([,d])=>d.lmood||d.lgood||d.lbad);
   const ms=ks.map(k=>dayDoc(k).lmood).filter(Boolean),yar=ks.filter(k=>autoOn(dayDoc(k),'yar',k)||dayDoc(k).habits.yar).length;
-  if(!rows.length&&!yar)return`<div class="card"><h2>💞 مرور رابطه</h2><div class="empty">هنوز چیزی ثبت نشده. «امشب بین ما» را در مرور شب پر کن.</div></div>`;
+  if(!rows.length&&!yar)return`<div class="card"><h2>💞 مرور رابطه</h2><div class="empty">هنوز چیزی ثبت نشده. «امشب بین ما» را در امروز پر کن.</div></div>`;
   return`<div class="card"><h2>💞 مرور رابطه <small>۳۰ روز اخیر</small></h2>
-   <div class="big" style="margin:0 0 12px"><div><b>${ms.length?LM[Math.round(ms.reduce((a,b)=>a+b,0)/ms.length)-1]:'—'}</b><small>میانگین حال رابطه</small></div><div><b>${fa(yar)}</b><small>دیدار یار</small></div><div><b>${fa(rows.length)}</b><small>شب با مرور</small></div></div>
-   <div class="lab" style="margin-top:0">۱۴ روز اخیر</div><div class="strip">${last.map(k=>{const m=dayDoc(k).lmood;return`<span title="${fmt(k,{day:'numeric',month:'long'})}">${m?LM[m-1]:'·'}</span>`}).join('')}</div>
+   <div class="big" style="margin:0 0 12px"><div><b>${ms.length?lmFace(Math.round(ms.reduce((a,b)=>a+b,0)/ms.length)):'—'}</b><small>میانگین حال رابطه</small></div><div><b>${fa(yar)}</b><small>دیدار یار</small></div><div><b>${fa(rows.length)}</b><small>شب با مرور</small></div></div>
+   <div class="lab" style="margin-top:0">۱۴ روز اخیر</div><div class="strip">${last.map(k=>{const m=dayDoc(k).lmood;return`<span title="${fmt(k,{day:'numeric',month:'long'})}">${m?lmFace(m):'·'}</span>`}).join('')}</div>
    ${rows.slice(0,5).map(revRow).join('')}
    ${rows.length>5?`<details class="sub"><summary>شب‌های قبل‌تر (${fa(rows.length-5)})</summary>${rows.slice(5).map(revRow).join('')}</details>`:''}</div>`}
-const revRow=([k,d])=>`<div class="rev"><small>${fmt(k,{weekday:'long',day:'numeric',month:'long'})} ${d.lmood?LM[d.lmood-1]:''}</small>${d.lgood?`<p>🌟 ${esc(d.lgood)}</p>`:''}${d.lbad?`<p>🌧️ ${esc(d.lbad)}</p>`:''}</div>`;
+const revRow=([k,d])=>`<div class="rev"><small>${fmt(k,{weekday:'long',day:'numeric',month:'long'})} ${d.lmood?lmFace(d.lmood):''}</small>${d.lgood?`<p>🌟 ${esc(d.lgood)}</p>`:''}${d.lbad?`<p>🌧️ ${esc(d.lbad)}</p>`:''}</div>`;
 function settingsCard(){const st=settings(),off=st.offSec||[],offQ=st.offQ||[],T=(docs.get('trash')||{items:[]}).items;
   return`<details class="card acc" id="setCard" data-acc="set" ${accState.set?'open':''}><summary><span class="sw" style="--c:#64748b" aria-hidden="true"></span><div class="st"><b>⚙️ تنظیمات</b><small>اسم، ظاهر، قفل، سطل بازیافت</small></div><span class="chev" aria-hidden="true"></span></summary>
    <div class="lab" style="margin-top:4px">اسم من</div><input class="field" id="stName" maxlength="30" value="${esc(myName())}" placeholder="با چه اسمی صدایت کنیم؟">
@@ -115,7 +115,7 @@ function statsView(){
   ${settingsCard()}`;
   if(chartRO)chartRO.disconnect();const box=$('chart');if(!box)return;const svg=box.querySelector('svg');
   const draw=()=>{const W=box.clientWidth,H=box.clientHeight,pl=8,pr=34,pt=10,pb=24,x=i=>W-pr-(i/(ks.length-1))*(W-pl-pr),yy=v=>pt+(5-v)/4*(H-pt-pb);
-    let g='';for(let v=1;v<=5;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><image href="${ejSrc(MOODS[v][2])}" x="${W-pr+7}" y="${yy(v)-9}" width="18" height="18"/>`;
+    let g='';for(let v=1;v<=5;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><image href="icons/st/s${v}.svg" x="${W-pr+7}" y="${yy(v)-9}" width="18" height="18"/>`;
     const pts=ks.map((k,i)=>dm.has(k)?[x(i),yy(dm.get(k)),dm.get(k)]:null).filter(Boolean);
     g+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(${MOODS[Math.round(p[2])][1]})" stroke="var(--card)" stroke-width="2"/>`).join('');
     [[0,-22],[14,0],[29,24]].forEach(([i,dx])=>g+=`<text x="${x(i)+dx}" y="${H-6}" font-size="12" fill="var(--soft)" text-anchor="middle">${fmt(ks[i],{day:'numeric',month:'short'})}</text>`);svg.innerHTML=g};

@@ -22,3 +22,5 @@ test('فایل برنامه با پشتیبان همراه: هر دو برمی�
   await go({routines:[['morning','صبح',[['wake','⏰','بیداری',7]]]]});assert.equal(a.run("dayDoc('2026-12-01').note"),'یادداشت');assert.ok(a.run("docs.has('pack')"))});
 test('چاکرا: عنوان بدون مانترا و اسم رنگ؛ مانترا در توضیح',()=>{const a=load();for(let i=0;i<7;i++){const h=a.run(`chakraCard(shift(today(),${i}))`),s=h.slice(0,h.indexOf('</summary>')),m=a.run(`CHAKRA[wdOf(shift(today(),${i}))].m`);assert.ok(s.includes('روز ایجاد تعادل در چاکرای')&&!s.includes(m)&&h.includes(m))}
   const x=a.json("chakT({h:'mantra',l:'مدیتیشن + مانترای گلو: HAM (هَم)',n:'💙 چاکرای گلو · رنگ آبی\\n۵ دقیقه'})");assert.equal(x.l,'مدیتیشن: تعادل در چاکرای گلو');assert.equal(x.n,'مانترا: HAM (هَم)\n۵ دقیقه');assert.equal(a.json("chakT({h:'mantra',l:'متن خودم',n:''})").l,'متن خودم')});
+test('امروز: ترتیب بخش‌ها از سلام صبح تا مرور شب',()=>{const a=load();a.run('todayView()');const h=a.els['v-today'].innerHTML,P=['class="hello"','card hero','card checkin','sec-grat','sec-sky','sec-tasks','sec-water','acc chak','sec-plan','card lsec','sec-night'].map(x=>h.indexOf(x));
+  assert.ok(P.every((x,i)=>x>=0&&(!i||x>P[i-1])),P.join())});
