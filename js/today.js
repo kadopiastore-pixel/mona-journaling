@@ -70,7 +70,6 @@ function todayView(){
   ${importantCard(k)}
   <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
   ${planCard(k,d,plan,isOn,nowId)}
-  ${isT?focusHome():''}
   <div class="card sec-tasks"><h2>🎯 سه کار مهم ${isT?'امروز':''} <small>${fa(d.tasks.filter(x=>x.t&&x.d).length)} از ۳</small></h2>
    ${d.tasks.map((x,n)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-day="tasks.${n}.d" ${x.d?'checked':''} aria-label="هدف ${fa(n+1)} انجام شد"><input class="field" data-day="tasks.${n}.t" value="${esc(x.t)}" aria-label="کار مهم ${fa(n+1)}" placeholder="${['کار مهم اول','کار مهم دوم','کار مهم سوم'][n]}"></div>`).join('')}</div>
   ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&hr<12&&gratN<3)}
@@ -90,11 +89,11 @@ function todayView(){
    <div class="lab">📝 هر چیزی را که دوست داری، اینجا بنویس</div><textarea class="field" data-day="note" aria-label="یادداشت آزاد">${esc(d.note)}</textarea>
    <div class="lsec"><div class="q" style="margin:0 0 8px">💞 امشب بین ما</div>
     <div class="lmood">${LM.map((e,n)=>`<button data-lm="${n+1}" class="${d.lmood===n+1?'on':''}" aria-pressed="${d.lmood===n+1}" aria-label="حال رابطه ${fa(n+1)} از ۵">${e}</button>`).join('')}</div>
-    <div class="lab">🌟 امروز چه چیزی بین ما خوب بود؟</div><textarea class="field" data-day="lgood" placeholder="یک لحظه، یک حرف یا یک کار کوچک">${esc(d.lgood)}</textarea><button class="btn sm" id="toMem" style="margin-top:6px;color:#e11d48">📦 ذخیره در جعبه‌ی خاطرات</button>
+    <div class="lab">🌟 امروز چه چیزی بین ما خوب بود؟</div><textarea class="field" data-day="lgood" placeholder="یک لحظه، یک حرف یا یک کار کوچک">${esc(d.lgood)}</textarea><button class="btn sm" id="toMem" style="margin-top:6px;color:#e11d48">📦 ذخیره در خاطره‌ها</button>
     <div class="lab">🌧️ چه چیزی می‌توانست بهتر باشد؟</div><textarea class="field" data-day="lbad" placeholder="بدون قضاوت، فقط بنویس">${esc(d.lbad)}</textarea></div></div>`,night||!isT)}`;
   applyHidden();
 }
-const SECS=[['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['grat','🙏 شکرگزاری روز','.sec-grat'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['focus','🌳 باغ تمرکز','.sec-focus'],['tasks','🎯 سه کار مهم','.sec-tasks'],['track','📏 ردیاب‌های من','.sec-tr'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['prompt','💭 سؤال روز','.sec-prompt'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['chakra','🕉️ کارت چاکرا','.chak'],['water','💧 نوشیدن آب','.sec-water'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec']];
+const SECS=[['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['grat','🙏 شکرگزاری روز','.sec-grat'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['tasks','🎯 سه کار مهم','.sec-tasks'],['track','📏 ردیاب‌های من','.sec-tr'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['prompt','💭 سؤال روز','.sec-prompt'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['chakra','🕉️ کارت چاکرا','.chak'],['water','💧 نوشیدن آب','.sec-water'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec']];
 const secOk=k=>k==='meal'?!!MW:k==='m369'?!!M369:true;
 function applyHidden(){const off=settings().offSec||[];SECS.forEach(([k,,sel])=>{if(off.includes(k))document.querySelectorAll('#v-today '+sel.split(',').join(',#v-today ')).forEach(el=>el.remove())})}
 function setPath(o,p,v){const a=p.split('.');let x=o;for(let i=0;i<a.length-1;i++)x=x[a[i]];x[a[a.length-1]]=v}
@@ -120,7 +119,7 @@ $('v-today').addEventListener('click',ev=>{
   if(b.dataset.am){const n=+b.dataset.am,id=amId(cur),e=docs.get(id);
     const ts=e?e.ts:(cur===today()?Date.now():new Date(dateOf(cur).setHours(8,0,0,0)).getTime());
     put(id,{...(e||{}),ts,mood:n,acts:e?.acts||[],note:e?.note||'',grat:e?.grat||['','','']});toast(`حال صبحت ثبت شد: ${MOODS[n][2]} ${MOODS[n][0]}`);if(!e&&ciDone(cur,d))ciOpen=null;return rerender()}
-  if(b.id==='toMem'){if(!d.lgood.trim())return toast('اول بنویس امروز چه چیزی خوب بود.');const L=loveDoc(),m=L.mem.find(x=>x.day===cur);if(m)m.t=d.lgood;else L.mem.push({id:Date.now().toString(36),k:cur,day:cur,e:'🌟',t:d.lgood});put('love',L);toast('📦 در جعبه‌ی خاطرات ذخیره شد؛ از تب «دفتر» می‌بینی‌اش.');return}
+  if(b.id==='toMem'){if(!d.lgood.trim())return toast('اول بنویس امروز چه چیزی خوب بود.');const L=loveDoc(),m=L.mem.find(x=>x.day===cur);if(m)m.t=d.lgood;else L.mem.push({id:Date.now().toString(36),k:cur,day:cur,e:'🌟',t:d.lgood});put('love',L);toast('📦 ذخیره شد. از «ابزارها ← خاطره‌ها» می‌بینی‌اش.');return}
   if(b.dataset.lm){const n=+b.dataset.lm;d.lmood=d.lmood===n?0:n;saveDay(cur,d);return rerender()}
   if(b.dataset.cup){const n=+b.dataset.cup;d.water=d.water===n?n-1:n;saveDay(cur,d);if(d.water===8)toast('💧 ۸ لیوان آب کامل شد.');return rerender()}
   if(b.dataset.ck){const x=planFor(cur).find(i=>i.id===b.dataset.ck);if(!x)return;
@@ -133,7 +132,7 @@ $('v-today').addEventListener('click',ev=>{
 });
 
 /* ---------- صفحه‌ی بالاآینده (sheet) + دکمه‌ی برگشت اندروید ---------- */
-function openSheet(html){$('sheet').innerHTML=html;$('sheet').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden';if(location.hash!=='#s')location.hash='s'}
+function openSheet(html){$('sheet').innerHTML=withHelp(html);$('sheet').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden';if(location.hash!=='#s')location.hash='s'}
 function hideSheet(){$('sheet').hidden=true;$('sheet').innerHTML='';document.body.style.overflow='';sheet=null}
 function closeSheet(){if(location.hash==='#s'){hideSheet();history.back()}else hideSheet()}
 addEventListener('hashchange',()=>{if(location.hash!=='#s'&&sheet)hideSheet()});

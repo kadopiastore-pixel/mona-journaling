@@ -2,23 +2,23 @@
 const loveDoc=()=>{const l=docs.get('love')||{};return{mem:(l.mem||[]).map(x=>({...x})),conf:(l.conf||[]).map(x=>({...x}))}};
 const MEMO=['🌟','🥰','😂','🎬','🎭','🍷','🌕','🚶‍♀️','🎁','📸','🍽️','💌'];let memOpen=false;
 function memHtml(){const L=loveDoc(),t=today(),mem=L.mem.slice().sort((a,b)=>a.k<b.k?1:-1),groups=[];mem.forEach(m=>{const g=fmt(m.k,{month:'long',year:'numeric'});let G=groups.find(x=>x[0]===g);if(!G)groups.push(G=[g,[]]);G[1].push(m)});
-  return`<div class="wrap"><div class="top"><h1 style="margin:0">📦 جعبه‌ی خاطرات</h1><button class="x" data-close aria-label="بستن">×</button></div>
+  return`<div class="wrap"><div class="top"><h1 style="margin:0">📦 خاطره‌ها</h1><button class="x" data-close aria-label="بستن">×</button></div>
    <div class="card lovebg" style="margin-top:16px"><div class="memf">${jdate('mD',t,30,0)}<div class="emo">${MEMO.map((e,n)=>`<button data-me="${e}" class="${n===0?'on':''}">${e}</button>`).join('')}</div><textarea class="field" id="mT" placeholder="چه اتفاقی افتاد؟ کجا بودی؟"></textarea><button class="pri" id="memSave">➕ ذخیره‌ی خاطره</button></div></div>
    ${groups.length?groups.map(([g,ms])=>`<div class="sec">${g}</div><div class="mems">${ms.map(m=>`<div class="mem"><span class="me">${m.e}</span><p>${esc(m.t)}</p><small>${fmt(m.k,{day:'numeric',month:'long'})}</small><button class="mx" data-mdel="${m.id}" aria-label="حذف">×</button></div>`).join('')}</div>`).join(''):'<div class="empty">هنوز خاطره‌ای نیست. یک لحظه‌ی خوب این هفته را بنویس تا اولین خاطره‌ات شود.</div>'}</div>`}
 function confHtml(){const L=loveDoc();
-  return`<div class="wrap"><div class="top"><h1 style="margin:0">🫧 بعد از دلخوری</h1><button class="x" data-close aria-label="بستن">×</button></div>
+  return`<div class="wrap"><div class="top"><h1 style="margin:0">🫧 حل یک دلخوری</h1><button class="x" data-close aria-label="بستن">×</button></div>
    <p class="note" style="margin:10px 0 16px">وقتی کمی آرام‌تر شدی، این چند سؤال را مرور کن. لازم نیست همین حالا به همه‌ی آن‌ها پاسخ بدهی. این یادداشت فقط برای خودت است.</p>
    <div class="card">${['۱. دقیقاً چه اتفاقی افتاد؟','۲. در آن لحظه چه احساسی داشتم؟','۳. چه نیازی در من برآورده نشد؟','۴. من در شکل‌گیری این موقعیت چه نقشی داشتم؟','۵. دوست دارم چه چیزی را با او در میان بگذارم؟'].map((l,n)=>`<div class="lab"${n?'':' style="margin-top:0"'}>${l}</div><textarea class="field" id="c${n+1}"></textarea>`).join('')}
    <button class="pri" id="cSave" style="margin-top:16px;width:100%">ذخیره</button></div>
    ${L.conf.length?`<div class="sec">قبلی‌ها</div>${L.conf.slice().reverse().map(c=>`<div class="card rev" style="position:relative"><small>${fmt(c.k,{weekday:'long',day:'numeric',month:'long'})}</small>${['چه شد','احساسم','نیاز برآورده‌نشده','نقش من','حرفم با او'].map((l,n)=>c['f'+(n+1)]?`<p><b>${l}:</b> ${esc(c['f'+(n+1)])}</p>`:'').join('')}<button class="mx" data-cdel="${c.id}" aria-label="حذف">×</button></div>`).join('')}`:''}</div>`}
 const loveOn=()=>!(settings().offSec||[]).includes('love');
 const openLove=k=>{sheet={kind:'love',page:k};openSheet(k==='mem'?memHtml():confHtml())};
-$('sheet').addEventListener('click',ev=>{if(sheet?.kind!=='love')return;const b=ev.target.closest('button');if(!b||b.hasAttribute('data-close'))return;const L=loveDoc(),re=()=>{const y=$('sheet').scrollTop;$('sheet').innerHTML=sheet.page==='mem'?memHtml():confHtml();$('sheet').scrollTop=y};
+$('sheet').addEventListener('click',ev=>{if(sheet?.kind!=='love')return;const b=ev.target.closest('button');if(!b||b.hasAttribute('data-close'))return;const L=loveDoc(),re=()=>{const y=$('sheet').scrollTop;$('sheet').innerHTML=withHelp(sheet.page==='mem'?memHtml():confHtml());$('sheet').scrollTop=y};
   if(b.dataset.me){b.parentElement.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',x===b));return}
   if(b.id==='memSave'){const t=$('mT').value.trim();if(!t)return toast('یک جمله درباره‌ی این خاطره بنویس.');const e=($('sheet').querySelector('[data-me].on')||{}).dataset?.me||'🌟';L.mem.push({id:Date.now().toString(36),k:$('mD').value||today(),e,t});put('love',L);toast('📦 خاطره ذخیره شد.');return re()}
   if(b.dataset.mdel){if(!delOk())return;{const x=L.mem.find(x=>x.id===b.dataset.mdel);if(x)toTrash('mem','📦 '+x.t,x)}L.mem=L.mem.filter(x=>x.id!==b.dataset.mdel);put('love',L);return re()}
   if(b.id==='cSave'){const f={};[1,2,3,4,5].forEach(n=>f['f'+n]=$('c'+n).value.trim());if(!Object.values(f).some(Boolean))return;L.conf.push({id:Date.now().toString(36),k:today(),...f});put('love',L);toast('🫧 ذخیره شد.');return re()}
-  if(b.dataset.cdel){if(!delOk())return;{const x=L.conf.find(x=>x.id===b.dataset.cdel);if(x)toTrash('conf','🫧 '+(x.f1||'یادداشت بعد از دلخوری').slice(0,40),x)}L.conf=L.conf.filter(x=>x.id!==b.dataset.cdel);put('love',L);return re()}});
+  if(b.dataset.cdel){if(!delOk())return;{const x=L.conf.find(x=>x.id===b.dataset.cdel);if(x)toTrash('conf','🫧 '+(x.f1||'یادداشت دلخوری').slice(0,40),x)}L.conf=L.conf.filter(x=>x.id!==b.dataset.cdel);put('love',L);return re()}});
 $('v-today').addEventListener('change',e=>{if(e.target.id==='m369'){setSettings({m369:e.target.value.trim()});toast('✨ جمله ذخیره شد.');rerender()}});
 $('v-feed').addEventListener('click',ev=>{const b=ev.target.closest('[data-love]');if(b)openLove(b.dataset.love)});
 let delArm=0;const delOk=()=>{if(Date.now()-delArm<2500)return true;delArm=Date.now();toast('برای حذف، یک بار دیگر انتخاب کن. تا ۳۰ روز از «آمار ← تنظیمات ← سطل بازیافت» قابل برگشت است.');return false};
@@ -41,7 +41,7 @@ function feedOk([k,l]){const d=dayDoc(k),m=avgMood(l),q=norm(fQ.trim());
 let fN=15;
 function feedList(){const q=norm(fQ.trim()),days=feedDays().filter(feedOk);
   let mem='';if(q){const L=loveDoc(),mm=L.mem.filter(x=>norm(x.t).includes(q)),cc=L.conf.filter(x=>norm(Object.values(x).join(' ')).includes(q));
-    if(mm.length||cc.length)mem=`<div class="sec">نتیجه در خاطره‌ها و یادداشت‌ها</div>${mm.map(x=>`<button class="card hit" data-love="mem"><span>${x.e}</span><div><b>${esc(x.t)}</b><small>📦 جعبه‌ی خاطرات · ${fmt(x.k,{day:'numeric',month:'long'})}</small></div></button>`).join('')}${cc.map(x=>`<button class="card hit" data-love="conf"><span>🫧</span><div><b>${esc((x.f1||x.f2||'').slice(0,80))}</b><small>بعد از دلخوری · ${fmt(x.k,{day:'numeric',month:'long'})}</small></div></button>`).join('')}`}
+    if(mm.length||cc.length)mem=`<div class="sec">نتیجه در خاطره‌ها و یادداشت‌ها</div>${mm.map(x=>`<button class="card hit" data-love="mem"><span>${x.e}</span><div><b>${esc(x.t)}</b><small>📦 خاطره‌ها · ${fmt(x.k,{day:'numeric',month:'long'})}</small></div></button>`).join('')}${cc.map(x=>`<button class="card hit" data-love="conf"><span>🫧</span><div><b>${esc((x.f1||x.f2||'').slice(0,80))}</b><small>حل یک دلخوری · ${fmt(x.k,{day:'numeric',month:'long'})}</small></div></button>`).join('')}`}
   const filtered=q||fF!=='all'||fH;
   return `${filtered?`<p class="note" style="margin:0 0 12px">${fa(days.length)} روز پیدا شد${q?` برای «${esc(fQ.trim())}»`:''}.</p>`:''}${mem}
    ${days.length?days.slice(0,fN).map(([k,l])=>dayCard(k,l)).join('')+(days.length>fN?`<button class="btn full" id="fMore">نمایش ${fa(Math.min(15,days.length-fN))} روز قبل‌تر</button>`:''):(filtered?'<div class="card empty">با این جست‌وجو یا فیلتر چیزی پیدا نشد.</div>':'<div class="card empty">📖<br>هر چه در «امروز» ثبت کنی یا اینجا بنویسی، روزبه‌روز در دفترت می‌نشیند.<br><br><button class="btn" data-act="write">✍️ اولین نوشته</button></div>')}`}
@@ -55,12 +55,12 @@ function feedCal(){const t=today(),skyOn=!(settings().offSec||[]).includes('sky'
    <div class="calg">${['ش','ی','د','س','چ','پ','ج'].map(x=>`<span class="cw">${x}</span>`).join('')}${cells.join('')}</div>
    <div class="calk">${[5,4,3,2,1].map(n=>`<span><i style="background:var(${MOODS[n][1]})"></i>${MOODS[n][0]}</span>`).join('')}<span>📝 یادداشت</span>${loveOn()?'<span>💞 بین ما</span>':''}</div></div>`}
 function feedView(){
-  const all=feedDays(),L=loveDoc(),st=pageStreak();
+  const all=feedDays(),nm=loveDoc().mem.length,st=pageStreak();
   const habs=routines().flatMap(([,,items])=>items).concat(WEEKLY.map(([h,e,l])=>[h,e,l]));
   $('v-feed').innerHTML=`<div class="top"><h1>📖 دفتر من</h1><div style="display:flex;gap:6px"><button class="btn sm" id="pdfOut" aria-label="خروجی PDF از روزهای نمایش‌داده‌شده">📄 PDF</button><button class="btn sm" id="copyAll" aria-label="کپی متن همه‌ی روزها">📋 کپی</button></div></div>
+  <p class="note" style="margin:-4px 0 14px">هر چه می‌نویسی و ثبت می‌کنی، روزبه‌روز اینجا جمع می‌شود.</p>
   <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button></div>
-  <div class="pills"><span>🔥 <b>${fa(st)}</b> روز پشت سر هم</span><span>📅 <b>${fa(all.length)}</b> روز ثبت‌شده</span></div>
-  <div class="tiles"><button class="tile lovebg" data-love="mem"><span class="ti">📦</span><b>جعبه‌ی خاطرات</b><small>${L.mem.length?fa(L.mem.length)+' خاطره':'لحظه‌هایی که می‌مانند'}</small></button>${loveOn()||L.conf.length?`<button class="tile" data-love="conf"><span class="ti">🫧</span><b>بعد از دلخوری</b><small>${L.conf.length?fa(L.conf.length)+' یادداشت':'وقتی آرام‌تر شدی'}</small></button>`:`<button class="tile" data-act="dates"><span class="ti">📌</span><b>روزهای مهم</b><small>${importants().length?fa(importants().length)+' روز':'تولد، سفر، امتحان'}</small></button>`}</div>
+  <div class="pills"><span>🔥 <b>${fa(st)}</b> روز پشت سر هم</span><span>📅 <b>${fa(all.length)}</b> روز ثبت‌شده</span>${nm?`<button data-love="mem">📦 <b>${fa(nm)}</b> خاطره</button>`:''}</div>
   <div class="btabs fm" role="tablist" style="grid-template-columns:1fr 1fr;margin-top:8px"><button role="tab" class="${fMode==='list'?'on':''}" aria-selected="${fMode==='list'}" data-fm="list">📜 فهرست روزها</button><button role="tab" class="${fMode==='cal'?'on':''}" aria-selected="${fMode==='cal'}" data-fm="cal">🗓️ تقویم</button></div>
   ${fMode==='cal'?feedCal():`<div class="card fbar"><input class="field" id="fSearch" type="search" placeholder="🔎 جست‌وجو در نوشته‌ها و خاطره‌ها" value="${esc(fQ)}">
    <div class="fchips">${[['all','همه'],['good','😊 حال خوب'],['bad','😞 حال سخت'],['note','📝 یادداشت‌دار'],['photo','📷 عکس‌دار'],['sleep','😴 خواب'],...(loveOn()?[['love','💞 بین ما']]:[])].map(([k,l])=>`<button class="${fF===k?'on':''}" data-ff="${k}">${l}</button>`).join('')}</div>
