@@ -455,3 +455,7 @@ details.acc>.field{width:calc(100% - 32px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card.lsec h2{color:#f9a8d4}}
 .lmood button .fi{width:34px;height:34px;opacity:1}.lmood:has(.on) button:not(.on) .fi{opacity:.45}
 .strip .fi,.rev .fi,.dlm .fi,.big .fi{width:1.35em;height:1.35em;vertical-align:-.3em}
+.lmood button{display:grid;place-items:center;padding:0}.lmood button .fi{display:block}
+nav svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed=true] svg{stroke:var(--acc)}nav button[aria-pressed=true] .f{fill:color-mix(in srgb,var(--acc) 26%,transparent)}
+nav button[aria-pressed=true] span{padding:3px 15px}nav button span{padding:3px 0}
