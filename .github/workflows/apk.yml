@@ -21,6 +21,7 @@ jobs:
 
       - name: Test the web app
         run: |
+          python3 tools/fix-svg.py
           node tools/sw-files.cjs --check
           node --test tests/*.test.mjs
 

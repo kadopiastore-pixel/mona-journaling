@@ -62,9 +62,11 @@ const ejHex=e=>[...e].filter(c=>c!=='\uFE0F').map(c=>c.codePointAt(0).toString(1
 const EJS=new Set(EJ);const ejSrc=e=>{let h=ejHex(e);if(!EJS.has(h))h=h.replace(/-200d-264[02]$/,'');return'icons/e/'+h+'.svg'};
 const EJRE=new RegExp(EJ.slice().sort((a,b)=>b.length-a.length).map(k=>k.split('-').map(h=>'\\u{'+h+'}\\uFE0F?').join('')).map(x=>x+'(?:\\u{200D}[\\u{2640}\\u{2642}]\\uFE0F?)?').join('|'),'gu');
 const EJSKIP=/^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|TITLE|INPUT|text|tspan)$/;
-function emojify(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||EJSKIP.test(p.tagName)||p.closest('svg,select'))return 2;EJRE.lastIndex=0;return EJRE.test(n.data)?1:2}});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+function emojify(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||EJSKIP.test(p.tagName)||p.closest('svg,select,.ejx'))return 2;EJRE.lastIndex=0;return EJRE.test(n.data)?1:2}});const ns=[];while(w.nextNode())ns.push(w.currentNode);
   ns.forEach(n=>{const f=document.createDocumentFragment(),t=n.data;let i=0;t.replace(EJRE,(m,o)=>{if(o>i)f.append(t.slice(i,o));const im=document.createElement('img');im.className='ej';im.src=ejSrc(m);im.alt=m;im.draggable=false;f.append(im);i=o+m.length;return m});if(i<t.length)f.append(t.slice(i));n.replaceWith(f)})}
-const svgFace=(m,closed)=>`<img class="fi" src="${ejSrc((closed?SLEEPQ[m][1]:MOODS[m][2]))}" alt="" draggable="false">`;
+/* اگر آیکونی باز نشد (اینترنت ضعیف یا مرورگر قدیمی)، ایموجی خود گوشی جایش می‌آید */
+addEventListener('error',ev=>{const i=ev.target;if(!i||i.tagName!=='IMG'||!i.matches('.ej,.fi'))return;const t=i.alt||i.dataset.e;if(!t)return;const s=document.createElement('span');s.className='ejx';s.textContent=t;i.replaceWith(s)},true);
+const svgFace=(m,closed)=>`<img class="fi" src="${ejSrc((closed?SLEEPQ[m][1]:MOODS[m][2]))}" alt="" data-e="${closed?SLEEPQ[m][1]:MOODS[m][2]}" draggable="false">`;
 const face=(m,s)=>`<span class="fe" style="--fc:var(${MOODS[m][1]});width:${s}px;height:${s}px">${svgFace(m)}</span>`;
 const face_emoji=(m,s)=>`<span class="fe" style="--fc:var(${MOODS[m][1]});width:${s}px;height:${s}px;font-size:${Math.round(s*.6)}px" aria-hidden="true">${MOODS[m][2]}</span>`;
 const toMin=t=>{const[a,b]=String(t).split(':').map(Number);return a*60+b};

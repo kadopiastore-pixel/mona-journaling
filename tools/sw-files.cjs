@@ -7,6 +7,7 @@ const hex=e=>[...e].map(c=>c.codePointAt(0).toString(16).padStart(4,'0')).filter
 for(const f of src){const t=fs.readFileSync(f,'utf8');for(const{segment:s}of seg.segment(t)){if(!/\p{Extended_Pictographic}|⃣/u.test(s))continue;let h=hex(s);if(!have.has(h+'.svg'))h=h.replace(/-200d-264[02]$/,'');if(have.has(h+'.svg'))emo.add(h)}}
 const E=[...emo].sort();
 const hash=crypto.createHash('sha1');for(const f of core)hash.update(fs.readFileSync(f).toString('latin1').replace(/\r\n/g,'\n'),'latin1');
+for(const h of E)hash.update(fs.readFileSync('icons/e/'+h+'.svg','utf8').replace(/\r\n/g,'\n'));
 const old=fs.readFileSync('sw.js','utf8');
 const neu=old.replace(/const CACHE=.*;/,()=>`const CACHE='ruznegar-${hash.digest('hex').slice(0,8)}';`).replace(/const FILES=.*;/,()=>`const FILES=${JSON.stringify(['./',...core])};`).replace(/const EMOJI=.*;/,()=>`const EMOJI=${JSON.stringify(E.join(' '))}.split(' ');`);
 if(process.argv.includes('--check')){if(neu.replace(/\r\n/g,'\n')!==old.replace(/\r\n/g,'\n')){console.error('sw.js قدیمی است: node tools/sw-files.cjs را اجرا کن');process.exit(1)}}

@@ -56,7 +56,7 @@ function todayView(){
   /* امروز فقط با کارهایی سنجیده می‌شود که وقتشان رسیده، نه با کل روز */
   const due=isT?plan.filter(x=>x.t<=hm||isOn(x)):plan,doneN=plan.filter(isOn).length,pct=due.length?Math.round(doneN/due.length*100):0;
   const hr=now.getHours(),night=isT&&(hr>=18||hr<4);
-  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ginger=!!d.habits.ginger;
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ginger=!!d.habits.ginger,hasWarm=!!habitMeta().ginger||!!settings().warm;
   const gratN=d.grat.filter(Boolean).length,nq=NIGHT_Q.filter(([q])=>!(settings().offQ||[]).includes(q)),nightN=nq.filter(([q])=>d[q]).length+(d.note?1:0);
   $('v-today').innerHTML=`
   <div class="daynav"><button class="rnd" id="dNext" aria-label="روز بعد">›</button><div class="c"><b>${isT?'امروز، ':''}${fmt(k,{weekday:'long'})}</b><small>${fmt(k,{day:'numeric',month:'long',year:'numeric'})}</small></div><button class="rnd" id="dPrev" aria-label="روز قبل">‹</button></div>
@@ -70,6 +70,7 @@ function todayView(){
   ${importantCard(k)}
   <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
   ${planCard(k,d,plan,isOn,nowId)}
+  ${isT?focusHome():''}
   <div class="card sec-tasks"><h2>🎯 سه کار مهم ${isT?'امروز':''} <small>${fa(d.tasks.filter(x=>x.t&&x.d).length)} از ۳</small></h2>
    ${d.tasks.map((x,n)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-day="tasks.${n}.d" ${x.d?'checked':''} aria-label="هدف ${fa(n+1)} انجام شد"><input class="field" data-day="tasks.${n}.t" value="${esc(x.t)}" aria-label="کار مهم ${fa(n+1)}" placeholder="${['کار مهم اول','کار مهم دوم','کار مهم سوم'][n]}"></div>`).join('')}</div>
   ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&hr<12&&gratN<3)}
@@ -79,8 +80,9 @@ function todayView(){
   ${mealCard(k,plan)}
   ${skyCard(k)}
   ${chakraCard(k)}
-  <div class="card sec-water"><h2>💧 نوشیدن آب <small>${fa(d.water)} از ۸</small></h2>
-   <div class="cups">${habitMeta().ginger?`<button class="cup warm ${ginger?'on':''}" id="gingerCup" aria-label="آب ولرم با زنجبیل و عسل" aria-pressed="${ginger}"><span>🍯</span></button><span class="cupsep"></span>`:''}${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div></div>
+  <div class="card sec-water"><h2>💧 نوشیدن آب <small>${fa(d.water)} از ۸${hasWarm&&ginger?' + 🍯':''}</small></h2>
+   ${hasWarm?`<button class="warmd ${ginger?'on':''}" id="gingerCup" aria-pressed="${ginger}"><span>🍯</span><div><b>آب‌جوش با عسل و زنجبیل</b><small>${ginger?'نوشیدم':'یک لیوان، جدا از ۸ لیوان آب'}</small></div><i aria-hidden="true">${ginger?'✓':''}</i></button>`:''}
+   <div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div>${hasWarm?'':'<button class="ghost" id="addWarm">➕ لیوان عسل و زنجبیل</button>'}</div>
   ${onThisDay(k)}
   ${promptCard(k)}
   ${acc('night','sec-night','#64748b','🌙 مرور شب',nightN?`${fa(nightN)} بخش نوشته شده`:'یک جمله هم کافی است',`<div>
@@ -92,7 +94,7 @@ function todayView(){
     <div class="lab">🌧️ چه چیزی می‌توانست بهتر باشد؟</div><textarea class="field" data-day="lbad" placeholder="بدون قضاوت، فقط بنویس">${esc(d.lbad)}</textarea></div></div>`,night||!isT)}`;
   applyHidden();
 }
-const SECS=[['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['grat','🙏 شکرگزاری روز','.sec-grat'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['tasks','🎯 سه کار مهم','.sec-tasks'],['track','📏 ردیاب‌های من','.sec-tr'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['prompt','💭 سؤال روز','.sec-prompt'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['chakra','🕉️ کارت چاکرا','.chak'],['water','💧 نوشیدن آب','.sec-water'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec']];
+const SECS=[['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['grat','🙏 شکرگزاری روز','.sec-grat'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['focus','🌳 باغ تمرکز','.sec-focus'],['tasks','🎯 سه کار مهم','.sec-tasks'],['track','📏 ردیاب‌های من','.sec-tr'],['otd','🕰️ همین روز در گذشته','.sec-otd'],['prompt','💭 سؤال روز','.sec-prompt'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['chakra','🕉️ کارت چاکرا','.chak'],['water','💧 نوشیدن آب','.sec-water'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec']];
 const secOk=k=>k==='meal'?!!MW:k==='m369'?!!M369:true;
 function applyHidden(){const off=settings().offSec||[];SECS.forEach(([k,,sel])=>{if(off.includes(k))document.querySelectorAll('#v-today '+sel.split(',').join(',#v-today ')).forEach(el=>el.remove())})}
 function setPath(o,p,v){const a=p.split('.');let x=o;for(let i=0;i<a.length-1;i++)x=x[a[i]];x[a[a.length-1]]=v}
@@ -111,6 +113,7 @@ $('v-today').addEventListener('click',ev=>{
   if(b.id==='doInstall'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;rerender()});return}
   if(b.id==='ciOpen'){ciOpen=cur;return rerender()}
   if(b.id==='ciClose'){ciOpen=null;return rerender()}
+  if(b.id==='addWarm'){setSettings({warm:true});return rerender()}
   if(b.id==='gingerCup'){d.habits.ginger=!d.habits.ginger;saveDay(cur,d);return rerender()}
   if(b.dataset.sq){const n=+b.dataset.sq;d.sleep.q=d.sleep.q===n?0:n;saveDay(cur,d);return rerender()}
   if(b.dataset.sf){sfOpen=true;const f=b.dataset.sf,a=d.sleep.f;a.includes(f)?a.splice(a.indexOf(f),1):a.push(f);saveDay(cur,d);return rerender()}

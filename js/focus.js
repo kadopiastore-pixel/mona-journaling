@@ -75,4 +75,10 @@ $('sheet').addEventListener('click',ev=>{if(sheet?.kind!=='focus')return;const b
   if(D.fdel){if(!delOk())return;const f=focusDoc();put('focus',{...f,tags:f.tags.filter(x=>x.k!==D.fdel)});if(s.g===D.fdel)s.g=null;openFocus('tag')}});
 $('sheet').addEventListener('change',ev=>{if(ev.target.id==='fcS')put('focus',{...focusDoc(),strict:ev.target.checked})});
 ACT.focus=()=>openFocus();ACT.garden=()=>openFocus('garden');
+/* کارت باغ در صفحه‌ی «امروز» */
+function focusHome(){const f=focusDoc(),W=f.s.filter(x=>kOf(x.ts)>=weekStartOf(today())),ok=W.filter(x=>x.ok),lv=loveStage();
+  return`<div class="card sec-focus"><h2>🌳 باغ تمرکز <small>${ok.length?`این هفته ${hm(fMin(ok))}`:''}</small></h2>
+   <button class="mini-soil" data-act="garden" aria-label="دیدن باغ">${W.length?W.slice(-8).map(x=>`<span>${x.ok?fTag(x.g).e:'🍂'}</span>`).join(''):'<span>🌱</span><small>۱۵ دقیقه تمرکز کن تا اولین درختت سبز شود.</small>'}</button>
+   ${loveOn()?`<button class="lovel" data-act="garden"><span>${lv.e}</span><b>درخت عشق · ${lv.n}</b>${lv.left?`<small>${fa(lv.left)} قدم تا «${LOVES[lv.i+1][2]}»</small>`:''}</button>`:''}
+   <div class="row2"><button class="btn sm" data-act="focus">${f.run?'⏳ ادامه‌ی تمرکز':'🌱 شروع تمرکز'}</button><button class="btn sm" data-act="garden">🌳 باغ من</button></div></div>`}
 function focusCard(){const L=focusDoc().s.filter(x=>x.ok&&kOf(x.ts)>=weekStartOf(today()));return`<button class="card hit" data-act="garden"><span>🌳</span><div><b>باغ تمرکز</b><small>${L.length?`این هفته ${fa(L.length)} درخت، ${hm(fMin(L))}`:'این هفته هنوز درختی نکاشته‌ای'}</small></div></button>`}
