@@ -3,7 +3,7 @@ import fs from 'fs';import vm from 'vm';import path from 'path';import {fileURLT
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 function fakeEl(){const o={hidden:true,innerHTML:'',textContent:'',value:'',dataset:{},style:{},classList:{add(){},remove(){},toggle(){}},scrollTop:0,
   addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],focus(){},setAttribute(){}};return o}
-export const FILES=['copy.fa.js','js/packs.js','js/stickers.js','js/core.js','js/today.js','js/journal.js','js/bucket.js','js/habits.js','js/stats.js','js/extras.js','js/insights.js','js/sky.js','js/focus.js','js/onboard.js'];
+export const FILES=['copy.fa.js','js/packs.js','js/stickers.js','js/core.js','js/today.js','js/journal.js','js/bucket.js','js/habits.js','js/stats.js','js/extras.js','js/insights.js','js/sky-text.js','js/sky.js','js/focus.js','js/onboard.js'];
 export function load(store={},files=FILES){
   const els={},get=id=>els[id]||(els[id]=fakeEl()),st={writes:0,...store};
   const ctx={console,window:{},navigator:{},matchMedia:()=>({matches:false}),location:{hash:'',pathname:'/',search:''},history:{back(){},replaceState(){}},scrollY:0,scrollTo(){},innerHeight:800,innerWidth:375,

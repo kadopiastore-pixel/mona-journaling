@@ -52,7 +52,6 @@ function natal(){const b=settings().birth;if(!b)return null;const key=JSON.strin
   const ma=signOf(moonLon(ms-432e5)),mb=signOf(moonLon(ms+432e5));return chartC={key,p,b,base:signOf(b.t?p.asc:p.sun),moon2:!b.t&&ma!==mb?[ma,mb]:null}}
 const HOUSE=[['خودت و بدنت','به خواسته‌ی خودت گوش بده.'],['پول و امنیت','خرج و داشته‌هایت را مرور کن.'],['گفت‌وگو و یادگیری','پیام عقب‌افتاده‌ای را جواب بده.'],['خانه و خانواده','کمی در خانه بمان و استراحت کن.'],['شادی و خلاقیت','برای یک تفریح کوچک جا باز کن.'],['کار روزانه و سلامت','یک عادت ساده را انجام بده.'],['رابطه‌ی دونفره','حرف طرف مقابل را کامل بشنو.'],['احساسات عمیق و رها کردن','چیزی را که سنگینی می‌کند بنویس.'],['سفر و باورها','چیز تازه‌ای بخوان یا ببین.'],['کار و هدف‌ها','یک قدم برای هدفت بردار.'],['دوستان و جمع','به یک دوست خبر بده.'],['تنهایی و استراحت','کمی با خودت خلوت کن.']];
 const ASP=[[0,'c','کنار'],[60,'g','همراه با'],[120,'g','همراه با'],[90,'h','در تنش با'],[180,'h','روبه‌روی']];
-const aspText={c:'پررنگ‌تر از همیشه است',g:'روان‌تر پیش می‌رود',h:'ممکن است حساس‌تر باشد'};
 function skyDay(k){const N=natal();if(!N)return null;const a=dayStart(k),b=dayEnd(k),noon=a+432e5,la=moonLon(a),span=n360(moonLon(b)-la),L=[];
   const weight=(tr,pt,kind)=>kind==='g'?1:kind==='h'?-1:['venus','jupiter','sun'].includes(pt)&&tr!=='saturn'&&tr!=='mars'?1:['mars','saturn'].includes(pt)||['mars','saturn'].includes(tr)?-1:0;
   const pts=Object.keys(N.p).filter(p=>N.b.t||p!=='moon');
@@ -63,16 +62,43 @@ function skyDay(k){const N=natal();if(!N)return null;const a=dayStart(k),b=dayEn
 /* مقایسه با حال‌های ثبت‌شده‌ی خود کاربر */
 function scorpioMood(){const a=[],b=[];dayMood().forEach((m,k)=>(scorpio(k)?.full?a:scorpio(k)?null:b)?.push(m));const av=x=>x.reduce((p,q)=>p+q,0)/x.length;return{n:a.length,a:a.length?av(a):0,b:b.length?av(b):0,ok:a.length>=6&&b.length>=20}}
 
+/* ---------- فال روز: از روی چارت و جای ماه، به زبان ساده. برای یک روز همیشه همان متن می‌آید ---------- */
+const FAL_OPEN={'روان':['امروز باد موافق می‌وزد.','روز سبک و خوش‌رکابی داری.','امروز کارها راحت‌تر راه می‌افتند.','درها امروز آسان‌تر باز می‌شوند.'],
+ 'متعادل':['امروز نه خیلی تند است، نه خیلی کند.','روز آرام و میانه‌ای داری.','امروز با سرعت خودت پیش برو.','یک روز معمولی با چند لحظه‌ی خوب.'],
+ 'حساس':['امروز کمی نازک‌دل‌تری؛ هوای خودت را داشته باش.','امروز آرام‌تر برو، عجله‌ای نیست.','روز پرحسی است؛ به خودت سخت نگیر.','امروز بیشتر از همیشه به استراحت نیاز داری.']};
+const FAL_ASP={sun:{c:'امروز بیشتر از همیشه دیده می‌شوی.',g:'اعتمادبه‌نفست بالاست؛ حرفت را بزن.',h:'شاید حس کنی تلاشت دیده نمی‌شود؛ ارزشت به تأیید کسی نیست.'},
+ moon:{c:'احساساتت پررنگ‌اند؛ به دلت گوش بده.',g:'دلت آرام‌تر است و راحت با بقیه کنار می‌آیی.',h:'ممکن است زود دلخور شوی؛ قبل از جواب دادن کمی صبر کن.'},
+ mercury:{c:'ذهنت پر از فکر است؛ بنویسشان.',g:'حرفت راحت به دل می‌نشیند؛ گفت‌وگوی مهمت را امروز بگذار.',h:'سوءتفاهم راحت پیش می‌آید؛ واضح حرف بزن.'},
+ venus:{c:'دلت محبت و چیزهای قشنگ می‌خواهد.',g:'مهربانی راحت بین تو و بقیه رد و بدل می‌شود.',h:'شاید از کسی محبت بیشتری بخواهی؛ آرام بهش بگو.'},
+ mars:{c:'پرانرژی و کم‌حوصله‌ای؛ انرژی‌ات را خرج کار یا ورزش کن.',g:'انگیزه‌ات بالاست؛ کار عقب‌افتاده را شروع کن.',h:'ممکن است زود جوش بیاوری؛ وارد بحث بی‌فایده نشو.'},
+ jupiter:{c:'دلت گرم است و امیدت بیشتر.',g:'اگر کمکی می‌خواهی، امروز درخواستش را مطرح کن.',h:'ممکن است زیادی قول بدهی؛ اندازه نگه دار.'},
+ saturn:{c:'مسئولیت‌ها سنگین‌ترند؛ یک کار را تمام کن، نه ده تا.',g:'صبر و نظمت امروز جواب می‌دهد.',h:'کارها کندتر پیش می‌روند؛ ایراد از تو نیست.'},
+ asc:{c:'حضورت امروز به چشم می‌آید.',g:'دیدار و آشنایی راحت پیش می‌رود.',h:'شاید برخورد کسی به دلت ننشیند؛ به خودت نگیر.'}};
+/* سه ردیف: [ایموجی، اسم، سیاره‌های مربوط، خوب، معمولی، حساس] */
+const FAL_ROWS=[['💗','دل و رابطه',['venus','moon'],['یک حرف محبت‌آمیز خوب جواب می‌دهد.','وقت خوبی برای با هم بودن است.'],['آرام است؛ خودت قدم اول را بردار.','خبر خاصی نیست، ولی گرم بمان.'],['حرف دلت را نگه ندار، فقط آرام بگو.','امروز قضاوت نکن، بیشتر گوش بده.']],
+ ['💼','کار و پول',['mercury','saturn','jupiter'],['برای شروع یا پیگیری، روز خوبی است.','کارت امروز جلو می‌رود.'],['کارهای معمول را جلو ببر.','یک کار را تمام کن، بعد برو سراغ بعدی.'],['قبل از جواب یا خرید، یک بار دیگر فکر کن.','تصمیم بزرگ را اگر شد بگذار برای فردا.']],
+ ['⚡','انرژی و حال',['sun','mars','asc'],['پرانرژی هستی؛ ازش استفاده کن.','حالش را داری، تکانی به بدنت بده.'],['انرژی‌ات متوسط است؛ بین کارها نفس بگیر.','با ریتم خودت برو.'],['زود خسته می‌شوی؛ شب زودتر بخواب.','امروز کمتر به خودت فشار بیاور.']]];
+/* کسی که چارت ندارد: حال‌وهوای عمومی از روی برج ماه */
+const FAL_MOON=['روز شروع است؛ کاری را که عقب انداخته‌ای راه بینداز.','روز آرامش و لذت‌های کوچک است؛ عجله نکن.','روز حرف زدن و خبر گرفتن است؛ به کسی پیام بده.','روز خانه و دل است؛ به خودت و عزیزانت برس.','روز دیده شدن و شادی است؛ کاری کن که دوست داری.','روز مرتب کردن است؛ یک گوشه را سر و سامان بده.','روز صلح و همراهی است؛ حرف دیگری را هم بشنو.','روز پرحسی است؛ آرام‌تر برو و زود تصمیم نگیر.','روز کشف است؛ چیز تازه‌ای بخوان یا جای تازه‌ای برو.','روز جدیت و هدف است؛ یک قدم واقعی بردار.','روز دوستان و فکرهای نو است؛ ایده‌ات را با کسی در میان بگذار.','روز خیال و استراحت است؛ کمی با خودت خلوت کن.'];
+const falPick=(L,k,s)=>L[(Math.round(dayStart(k)/864e5)+s)%L.length];
+/* خلاصه‌ی فال: جمله‌ی اول، دو جمله‌ی مهم روز، سه ردیف و یک پیشنهاد */
+function fal(k){const f=falOf(k);return k===today()?f:{...f,first:f.first.replace(/امروز/g,'آن روز'),more:f.more.map(x=>x.replace(/امروز/g,'آن روز')),rows:f.rows.map(([e,l,t])=>[e,l,t.replace(/امروز/g,'آن روز')])}}
+function falOf(k){const S=skyDay(k);if(!S)return{first:FAL_MOON[signOf(moonLon(dayStart(k)+432e5))],more:[],rows:[],tip:''};
+  const seen=new Set(),more=S.L.filter(x=>FAL_ASP[x.p]&&!seen.has(x.p)&&seen.add(x.p)).slice(0,2).map(x=>FAL_ASP[x.p][x.kind]);
+  const rows=FAL_ROWS.map(([e,l,ps,g,m,h],i)=>{const v=S.L.filter(x=>ps.includes(x.p)).reduce((a,x)=>a+x.v,0);return[e,l,falPick(v>.4?g:v<-.4?h:m,k,i)]});
+  return{first:falPick(FAL_OPEN[S.tone[1]],k,0),more,rows,tip:S.h[1],S}}
+const falHtml=(k,F=fal(k))=>`<div class="fal"><p class="fal1">${F.first} ${F.more.join(' ')}</p>
+  ${F.rows.map(([e,l,t])=>`<div class="dr"><span class="di">${e}</span><div><small>${l}</small><p>${t}</p></div></div>`).join('')}
+  ${F.tip?`<div class="dr"><span class="di">🎯</span><div><small>پیشنهاد ${k===today()?'امروز':'این روز'}</small><p>${F.tip}</p></div></div>`:''}
+  ${F.S?`<details class="sf"><summary>چرا این‌ها را می‌گوید؟</summary><ul class="why"><li>ماه در بخش «${F.S.h[0]}» چارت توست.</li>${F.S.L.slice(0,3).map(x=>`<li>${BODY[x.tr][1]} ${x.w} ${BODY[x.p][1]} تولدت است${x.at?'، حدود '+skyTime(x.at):''}. ${BODY[x.p][1]} یعنی ${BODY[x.p][2]}.</li>`).join('')}</ul></details>`:''}</div>`;
 /* ---------- نمایش ---------- */
 function skyCard(k){const noon=dayStart(k)+432e5,sc=scorpio(k),S=skyDay(k),ph=phaseOf(noon),mine=k===today()?'امروز':'این روز';
-  const sub=[sc?'🦂 قمر در عقرب':'',S?S.tone[1]:'',`ماه در ${SIGNS[signOf(moonLon(noon))][1]}`].filter(Boolean).join(' · ');
+  const F=fal(k),sub=(sc?'🦂 قمر در عقرب · ':'')+F.first;
   return acc('sky','sec-sky',sc?'#b91c1c':'#4f46e5',`${ph[0]} حال‌وهوای ${mine} از نگاه ستاره‌ها`,sub,`<div>
    ${sc?`<div class="skyb"><b>🦂 قمر در عقرب</b><p>از ${skyWhen(sc.from,k)}<br>تا ${skyWhen(sc.to,k)}</p></div>`:''}
-   ${S?`<div class="skyt"><span>${S.tone[0]}</span><div><b>${mine} برای تو: ${S.tone[1]}</b><p>${S.tone[2]}</p></div></div>
-    <div class="dr"><span class="di">🏠</span><div><small>تمرکز روز</small><p><b>${S.h[0]}.</b> ${S.h[1]}</p></div></div>
-    ${S.L.slice(0,3).map(x=>`<div class="dr"><span class="di">${BODY[x.p][0]}</span><div><small>${BODY[x.tr][1]} ${x.w} ${BODY[x.p][1]} تولدت${x.at?' · حدود '+skyTime(x.at):''}</small><p>${BODY[x.p][2]} ${aspText[x.kind]}.</p></div></div>`).join('')}`
-   :`<p class="note" style="margin:0 0 10px">چارت تولدت را بساز تا حال‌وهوای روزت را ببینی.</p>`}
-   <button class="btn sm" data-act="sky">${S?'🪐 چارت من و روزهای بعد':'🪐 ساختن چارت تولد'}</button>
+   ${falHtml(k,F)}
+   ${S?'':`<p class="note" style="margin:0 0 10px">با تاریخ تولدت، فال مخصوص خودت را می‌گیری.</p>`}
+   <button class="btn sm" data-act="sky">${S?'🪐 چارت من و فال روزهای بعد':'🪐 ساختن چارت تولد'}</button>
    <p class="note" style="margin:10px 0 0">بر پایه‌ی باور است، نه علم.</p></div>`,false)}
 function openSky(edit){const b=settings().birth,N=natal(),form=edit||!N,M=scorpioMood();sheet={kind:'sky'};
   openSheet(`<div class="wrap"><div class="top"><h1 style="margin:0">🪐 آسمان و چارت من</h1><button class="x" data-close aria-label="بستن">×</button></div>
@@ -81,9 +107,10 @@ function openSky(edit){const b=settings().birth,N=natal(),form=edit||!N,M=scorpi
     <div class="lab">شهر تولد</div><select class="field" id="skC" aria-label="شهر تولد">${CITIES.map(c=>`<option ${c[0]===(b?.c||'تهران')?'selected':''}>${c[0]}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">شهرت نیست؟ نزدیک‌ترین شهر را انتخاب کن.</p>
     <button class="pri" id="skSave" style="width:100%;margin-top:14px">ذخیره</button><p class="note" style="margin:10px 0 0">🔒 فقط روی گوشی خودت می‌ماند.</p></div>`
   :`<div class="sky3">${[['sun','خورشید'],['moon','ماه'],...(N.p.asc!=null?[['asc','طالع']]:[])].map(([p,l])=>`<div><span>${SIGNS[signOf(N.p[p])][0]}</span><b>${p==='moon'&&N.moon2?N.moon2.map(i=>SIGNS[i][1]).join(' یا '):SIGNS[signOf(N.p[p])][1]}</b><small>${l}</small></div>`).join('')}</div>
-   <div class="card">${['mercury','venus','mars','jupiter','saturn'].map(p=>`<div class="tr"><div><b>${BODY[p][0]} ${BODY[p][1]}</b><small>${BODY[p][2]}</small></div><span>${sgn(N.p[p])} ${fa(Math.floor(N.p[p]%30))}°</span></div>`).join('')}
+   <div class="sec">فال امروز</div><div class="card">${falHtml(today())}</div>
+   <div class="sec">تو از نگاه ستاره‌ها</div><div class="card">${['sun','moon','asc','mercury','venus','mars','jupiter','saturn'].filter(p=>N.p[p]!=null).map(p=>{const L=p==='moon'&&N.moon2?N.moon2:[signOf(N.p[p])];return`<div class="dr"><span class="di">${BODY[p][0]}</span><div><small>${NATAL_TOPIC[p]} · ${BODY[p][1]} در ${L.map(x=>SIGNS[x][1]).join(' یا ')}</small>${L.map(x=>`<p>${L.length>1?`<b>${SIGNS[x][1]}:</b> `:''}${NATAL[p][x]}</p>`).join('')}</div></div>`}).join('')}
     <div class="row2" style="margin-top:12px"><button class="btn sm" id="skEdit">✏️ ویرایش</button><button class="btn sm" id="skDel">🗑️ پاک کردن</button></div></div>
-   <div class="sec">هفت روز آینده</div><div class="card">${[0,1,2,3,4,5,6].map(i=>{const k=shift(today(),i),S=skyDay(k);return`<div class="tr"><div><b>${i?fmt(k,{weekday:'long'}):'امروز'} ${scorpio(k)?'🦂':''}</b><small>${S.h[0]}</small></div><span>${S.tone[0]} ${S.tone[1]}</span></div>`}).join('')}</div>`}
+   <div class="sec">هفت روز آینده</div><div class="card">${[0,1,2,3,4,5,6].map(i=>{const k=shift(today(),i),S=skyDay(k);return`<div class="tr"><div><b>${i?fmt(k,{weekday:'long'}):'امروز'} ${scorpio(k)?'🦂':''}</b><small>${S.h[1]}</small></div><span style="white-space:nowrap">${S.tone[0]} ${S.tone[1]}</span></div>`}).join('')}</div>`}
   <div class="sec">🦂 قمر در عقرب‌های بعدی</div><div class="card">${nextScorpio(4).map(x=>`<div class="tr"><div><b>${fmt(keyOf(new Date(x.from)),{day:'numeric',month:'long'})} تا ${fmt(keyOf(new Date(x.to)),{day:'numeric',month:'long'})}</b><small>${skyWhen(x.from)}<br>تا ${skyWhen(x.to)}</small></div></div>`).join('')}<p class="note" style="margin:10px 0 0">بر اساس برج عقرب. ساعت بعضی تقویم‌ها فرق دارد.</p></div>
   <div class="card"><b>📊 حال خودت در این روزها</b><p class="note" style="margin:6px 0 0">${M.ok?`حالت در ${fa(M.n)} روز قمر در عقرب: ${fa(M.a.toFixed(1))} از ۵. بقیه‌ی روزها: ${fa(M.b.toFixed(1))}.${Math.abs(M.a-M.b)<.3?' فرق چندانی ندارد.':' این فقط هم‌زمانی است، نه علت.'}`:`بعد از چند ماه می‌بینی این روزها برایت فرق دارند یا نه.`}</p></div></div>`)}
 ACT.sky=()=>openSky();

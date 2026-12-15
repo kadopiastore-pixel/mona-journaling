@@ -459,3 +459,4 @@ nav button span{padding:3px 0}nav button[aria-pressed=true] span{padding:3px 15p
 .sec-night .lsec{margin:6px 0 0;padding:16px 14px}.sec-night .q{font-size:15.5px;font-weight:800;margin:0 0 10px}.sec-night .nq{margin-top:22px}
 .sec-night .sec-prompt{margin:22px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}.sec-night .sec-prompt h2{font-size:15.5px}
 .ghost.past{width:100%;margin:0 0 8px}
+.fal1{font-size:15.5px;line-height:1.95;font-weight:700;margin:0 0 8px}.why{margin:8px 0 0;padding-inline-start:18px;color:var(--soft);font-size:13px;line-height:1.9}.fal .sf{margin:10px 0}
