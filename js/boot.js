@@ -19,7 +19,10 @@ if(focusDoc().run){awake(true);tickFocus()}
 autoBackup();setTimeout(phClean,5000);
 
 /* وقتی اپ بعد از چند ساعت دوباره باز می‌شود، «امروز» را به‌روز کن */
-let lastDay=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==lastDay){if(cur===lastDay)cur=today();lastDay=today();planAll=false;if(!sheet)refresh();autoBackup()}else if(NATIVE&&view==='stats'&&!sheet)rerender()});
+let lastDay=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==lastDay){if(cur===lastDay)cur=today();lastDay=today();planAll=false;if(!sheet)refresh();autoBackup()}else if(NATIVE&&view==='stats'&&!sheet)rerender();else tickToday()});
+/* وعده‌ی بعدی و «الان» در برنامه با گذشت ساعت جلو می‌روند؛ وسط نوشتن کاری نمی‌کند */
+function tickToday(){if(document.hidden||view!=='today'||cur!==today()||sheet||!W.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;rerender()}
+setInterval(tickToday,3e5);
 /* PWA */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='today'&&!sheet)rerender()});
 addEventListener('appinstalled',()=>{installEvt=null;toast('📲 نصب شد. از صفحه‌ی اصلی گوشی بازش کن.');if(view==='today'&&!sheet)rerender()});

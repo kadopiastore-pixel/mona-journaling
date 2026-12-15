@@ -29,3 +29,5 @@ test('هر ایموجی رابط کاربری تصویر خودش را دارد'
   assert.deepEqual([...miss],[])});
 test('پیام نبودن برنامه: بسته می‌شود، برنمی‌گردد و با ورود برنامه می‌رود',async()=>{const a=load({'daylio-mona':JSON.stringify([['d-2026-12-01',{note:'x'}]])});assert.equal(a.run('LEGACY'),true);assert.ok(a.run('legacyCard()').includes('lgHide'));a.run('setSettings({lgOff:2})');
   const b=load({'daylio-mona':a.st['daylio-mona']});assert.equal(b.run('legacyCard()'),'');assert.equal(b.run('LEGACY'),true);assert.equal(b.run("dayDoc('2026-12-01').note"),'x')});
+test('غذای امروز: وعده‌ی بعدی از روی ساعت، شب وعده‌ی فردا',()=>{const a=load();const P="[{t:'08:00',l:'صبحانه: نان',mk:1},{t:'12:00',l:'آشپزی شام',mk:1},{t:'13:00',l:'ناهار: سالاد',mk:1}]";
+  assert.ok(a.run(`nextMeal(today(),${P},'08:30')`).includes('ناهار'));assert.ok(a.run(`nextMeal(today(),${P},'07:00')`).includes('صبحانه'));assert.ok(!/مورد|ناهار|undefined/.test(a.run(`nextMeal(today(),${P},'20:00')`)));assert.ok(a.run(`nextMeal(shift(today(),1),${P},'20:00')`).includes('صبحانه'))});

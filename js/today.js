@@ -35,9 +35,13 @@ function weekCard(k){const w=weekStartOf(k),l=bucket().filter(x=>x.wk===w&&!plac
 function chakraCard(k){const c=CHAKRA[wdOf(k)],r=(l,v)=>v?`<div class="dr"><span class="di">${l[0]}</span><div><small>${l[1]}</small><p>${esc(v)}</p></div></div>`:'';
   return`<details class="card acc chak" data-acc="chak" ${accState.chak?'open':''} style="--cc:${c.col}"><summary><span class="sw" style="--c:${c.col}" aria-hidden="true"></span><div class="st"><b>${c.e} روز ایجاد تعادل در چاکرای ${c.n}</b><small>«${esc(c.sl)}»</small></div><span class="chev" aria-hidden="true"></span></summary>
    <div class="chakbody" style="--c:${c.col}"><p class="note" style="margin:0 0 6px">بر پایه‌ی باور است، نه توصیه‌ی پزشکی.</p>${r(['🕉️','مانترا'],c.m)}${r(['🧘‍♀️','آسانا'],c.a)}${r(['✨','کارهای امروز'],c.d)}${r(['🍎','خوراکی هم‌رنگ'],c.f)}${r(['🌸','رایحه'],c.sc)}${r(['💎','سنگ'],c.st)}${r(['🌊','عنصر'],c.el)}${r(['🗣️','سوتراها'],c.s)}${r(['🙏','هوئوپونوپونو'],c.h)}</div></details>`}
+/* خط زیر «غذای امروز»: وعده‌ی بعدی از روی ساعت؛ بعد از آخرین وعده، اولین وعده‌ی فردا. آشپزی وعده نیست */
+const isMeal=x=>x.mk&&x.h!=='cook'&&x.h!=='prep'&&!/^آشپزی|^[^:]*(ناهار|شام) فردا/.test(x.l);
+function nextMeal(k,plan,hm){const L=plan.filter(isMeal),f=(x,d,p)=>x?`${p}${faT(x.t)} · ${esc(fill(x.l,d))}`:'';if(k!==today())return f(L[0],k,'');
+  const n=L.find(x=>x.t>=hm);if(n)return f(n,k,'بعدی: ');const t=shift(k,1);return f(planFor(t).find(isMeal),t,'فردا ')||'وعده‌های امروز تمام شد'}
 function mealCard(k,plan){const L=plan.filter(x=>x.mk||x.c==='food'&&!/زنجبیل/.test(x.l)||x.h==='prep'||x.h==='cook');if(!L.some(x=>x.mk))return'';
-  const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),nx=k===today()&&L.find(x=>x.t>=hm);
-  return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ غذای ${k===today()?'امروز':'این روز'}</b><small>${nx?`بعدی: ${esc(fill(nx.l,k))}`:fa(L.length)+' مورد'}</small></div><span class="chev" aria-hidden="true"></span></summary>
+  const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),nx=nextMeal(k,plan,hm);
+  return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ غذای ${k===today()?'امروز':'این روز'}</b><small>${nx}</small></div><span class="chev" aria-hidden="true"></span></summary>
    <ul class="ml">${L.map(x=>`<li><span class="tm">${faT(x.t)}</span><span>${x.e}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button></li>`).join('')}</ul></details>`}
 /* نوشته‌های قدیمی هست ولی فایل برنامه هنوز وارد نشده */
 const legacyCard=()=>LEGACY&&settings().lgOff!==2?'<div class="card install"><span style="font-size:24px">🍽️</span><p><b>برنامه‌ات هنوز وارد نشده</b><small>فایل «همه‌چیز با هم» را انتخاب کن.</small></p><button class="btn sm" id="lgPlan">وارد کردن</button><button class="btn sm" id="lgHide" aria-label="بستن این پیام">×</button></div>':'';
