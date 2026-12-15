@@ -81,8 +81,8 @@ function todayView(){
   ${skyCard(k)}
   ${chakraCard(k)}
   <div class="card sec-water"><h2>💧 نوشیدن آب <small>${fa(d.water)} از ۸${hasWarm&&ginger?' + 🍯':''}</small></h2>
-   ${hasWarm?`<button class="warmd ${ginger?'on':''}" id="gingerCup" aria-pressed="${ginger}"><span>🍯</span><div><b>آب‌جوش با عسل و زنجبیل</b><small>${ginger?'نوشیدم':'یک لیوان، جدا از ۸ لیوان آب'}</small></div><i aria-hidden="true">${ginger?'✓':''}</i></button>`:''}
-   <div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div>${hasWarm?'':'<button class="ghost" id="addWarm">➕ لیوان عسل و زنجبیل</button>'}</div>
+   ${hasWarm?`<button class="warmd ${ginger?'on':''}" id="gingerCup" aria-pressed="${ginger}"><span>🍯</span><div><b>آب ولرم با لیمو، عسل و زنجبیل</b><small>${ginger?'نوشیدم':'یک لیوان، جدا از ۸ لیوان آب'}</small></div><i aria-hidden="true">${ginger?'✓':''}</i></button>`:''}
+   <div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div>${hasWarm?'':'<button class="ghost" id="addWarm">➕ آب ولرم با لیمو و عسل</button>'}</div>
   ${onThisDay(k)}
   ${promptCard(k)}
   ${acc('night','sec-night','#64748b','🌙 مرور شب',nightN?`${fa(nightN)} بخش نوشته شده`:'یک جمله هم کافی است',`<div>
