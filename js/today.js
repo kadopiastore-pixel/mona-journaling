@@ -34,12 +34,12 @@ function weekCard(k){const w=weekStartOf(k),l=bucket().filter(x=>x.wk===w&&!plac
 function chakraCard(k){const c=CHAKRA[wdOf(k)],r=(l,v)=>v?`<div class="dr"><span class="di">${l[0]}</span><div><small>${l[1]}</small><p>${esc(v)}</p></div></div>`:'';
   return`<details class="card acc chak" data-acc="chak" ${accState.chak?'open':''} style="--cc:${c.col}"><summary><span class="sw" style="--c:${c.col}" aria-hidden="true"></span><div class="st"><b>${c.e} چاکرای ${c.n} · ${c.cn}</b><small>مانترا ${esc(c.m)} · «${esc(c.sl)}»</small></div><span class="chev" aria-hidden="true"></span></summary>
    <div class="chakbody" style="--c:${c.col}"><p class="note" style="margin:0 0 6px">بر پایه‌ی باور است، نه توصیه‌ی پزشکی.</p>${r(['🧘‍♀️','آسانا'],c.a)}${r(['✨','کارهای امروز'],c.d)}${r(['🍎','خوراکی هم‌رنگ'],c.f)}${r(['🌸','رایحه'],c.sc)}${r(['💎','سنگ'],c.st)}${r(['🌊','عنصر'],c.el)}${r(['🗣️','سوتراها'],c.s)}${r(['🙏','هوئوپونوپونو'],c.h)}</div></details>`}
-function mealCard(k,plan){if(!MW)return'';const items=plan.filter(x=>x.c==='food'&&!/زنجبیل/.test(x.l)||x.h==='omega'||x.h==='prep'||x.h==='cook');
-  const ck=plan.filter(x=>x.h==='cook'||x.h==='prep'),w=wdOf(k);
-  const cook=ck.length?ck.map(x=>faT(x.t)+' '+x.l).join(' · '):'🍲 امروز آشپزی در برنامه نیست';
-  return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ برنامه‌ی غذایی امروز</b><small>${esc(cook)}${plan.some(x=>x.h==='omega')?' · 🐟 امگا۳':''}</small></div><span class="chev" aria-hidden="true"></span></summary>
-   <ul class="ml">${items.map(x=>`<li><span class="tm">${faT(x.t)}</span><span>${x.e}</span><div><b>${esc(fill(x.l,k))}</b>${x.n?`<small>${esc(fill(x.n,k).split('\n')[0])}</small>`:''}</div></li>`).join('')}</ul>
-   <p class="note">رسپی هر وعده در «برنامه‌ی امروز» است. ${PLATE}.</p></details>`}
+function mealCard(k,plan){const L=plan.filter(x=>x.mk||x.c==='food'&&!/زنجبیل/.test(x.l)||x.h==='prep'||x.h==='cook');if(!L.some(x=>x.mk))return'';
+  const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),nx=k===today()&&L.find(x=>x.t>=hm);
+  return`<details class="card acc sec-meal" data-acc="meal" ${accState.meal??true?'open':''}><summary><span class="sw" style="--c:#65a30d" aria-hidden="true"></span><div class="st"><b>🍽️ غذای ${k===today()?'امروز':'این روز'}</b><small>${nx?`بعدی: ${esc(fill(nx.l,k))}`:fa(L.length)+' مورد'}</small></div><span class="chev" aria-hidden="true"></span></summary>
+   <ul class="ml">${L.map(x=>`<li><span class="tm">${faT(x.t)}</span><span>${x.e}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button></li>`).join('')}</ul></details>`}
+/* نوشته‌های قدیمی هست ولی فایل برنامه هنوز وارد نشده */
+const legacyCard=()=>LEGACY?'<div class="card install"><span style="font-size:24px">🍽️</span><p><b>برنامه و غذاهایت وارد نشده</b></p><button class="btn sm" id="lgPlan">وارد کردن</button></div>':'';
 function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,full=!isT||planAll||plan.length<=7;let list=plan,hidden=0;
   if(!full){const ni=plan.findIndex(x=>x.id===nowId),from=Math.max(ni,0),next=plan.slice(from).filter((x,i)=>i===0&&ni>=0||!isOn(x)).slice(0,5);list=next.length?next:plan.slice(-3);hidden=plan.slice(0,from).filter(x=>!isOn(x)).length}
   const doneN=plan.filter(isOn).length;
@@ -63,6 +63,7 @@ function todayView(){
   ${!isT?`<p style="text-align:center;margin:-6px 0 10px"><button class="btn sm" id="dToday">برگشت به امروز</button></p>`:''}
   ${installEvt&&!standalone&&!NATIVE?`<div class="card install"><span style="font-size:26px">📲</span><p><b>نصب روی گوشی</b></p><button class="btn sm" id="doInstall">نصب</button></div>`:''}
   ${skyChip(k)?`<p style="text-align:center;margin:-6px 0 12px">${skyChip(k)}</p>`:''}
+  ${legacyCard()}
   ${isT?backupNudge():''}
   <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>
   ${checkinCard(k,d)}
@@ -70,13 +71,13 @@ function todayView(){
   ${importantCard(k)}
   <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
   ${planCard(k,d,plan,isOn,nowId)}
+  ${mealCard(k,plan)}
   <div class="card sec-tasks"><h2>🎯 سه کار مهم ${isT?'امروز':''} <small>${fa(d.tasks.filter(x=>x.t&&x.d).length)} از ۳</small></h2>
    ${d.tasks.map((x,n)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-day="tasks.${n}.d" ${x.d?'checked':''} aria-label="هدف ${fa(n+1)} انجام شد"><input class="field" data-day="tasks.${n}.t" value="${esc(x.t)}" aria-label="کار مهم ${fa(n+1)}" placeholder="${['کار مهم اول','کار مهم دوم','کار مهم سوم'][n]}"></div>`).join('')}</div>
   ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&hr<12&&gratN<3)}
   ${trackCard(k,d)}
   ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
   ${weekCard(k)}
-  ${mealCard(k,plan)}
   ${skyCard(k)}
   ${chakraCard(k)}
   <div class="card sec-water"><h2>💧 نوشیدن آب <small>${fa(d.water)} از ۸${hasWarm&&ginger?' + 🍯':''}</small></h2>
@@ -112,6 +113,7 @@ $('v-today').addEventListener('click',ev=>{
   if(b.id==='doInstall'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;rerender()});return}
   if(b.id==='ciOpen'){ciOpen=cur;return rerender()}
   if(b.id==='ciClose'){ciOpen=null;return rerender()}
+  if(b.id==='lgPlan')return $('restoreFile').click();
   if(b.id==='addWarm'){setSettings({warm:true});return rerender()}
   if(b.id==='gingerCup'){d.habits.ginger=!d.habits.ginger;saveDay(cur,d);return rerender()}
   if(b.dataset.sq){const n=+b.dataset.sq;d.sleep.q=d.sleep.q===n?0:n;saveDay(cur,d);return rerender()}

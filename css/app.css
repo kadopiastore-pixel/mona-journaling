@@ -447,3 +447,4 @@ details.acc>.field{width:calc(100% - 32px)}
 .thelp{margin:8px 0 0}
 .pills button{border:0;background:none;color:inherit;font:inherit;padding:0;text-decoration:underline;text-underline-offset:4px}
 .tile{align-content:start}
+.ml .lb{border:0;background:none;color:var(--ink);text-align:start;padding:0;font-size:14.5px;line-height:1.5}

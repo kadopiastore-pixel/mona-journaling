@@ -15,3 +15,8 @@ test('گزارش باغ: جمع، مقایسه و بازه‌ها',()=>{const a=
   const r=a.json("focusReport('week')");assert.equal(r.min,75);assert.equal(r.prev,25);assert.equal(r.lost,1);assert.equal(r.days.length,7);assert.equal(r.goals[0][0],'love');assert.equal(a.json("focusReport('all')").min,100);assert.equal(a.json("focusReport('month')").min,100);
   for(const p of ['day','week','month','all']){const h=a.run(`reportHtml('${p}')+reportText('${p}')`);assert.ok(!/undefined|NaN|null/.test(h),p)}});
 test('هر ابزار یک توضیح کوتاه دارد',()=>{const a=load();for(const k of a.json('TOOLS.flatMap(([,L])=>L.map(x=>x[0]))')){assert.ok(a.run(`HELP['${k}'].length<45`),k);a.run(`ACT['${k}']()`);assert.ok(a.els.sheet.innerHTML.includes(`data-help="${k}"`),k)}});
+test('غذاهای روز ذخیره‌شده بدون فایل برنامه هم دیده می‌شوند',()=>{const a=load();a.run("put('d-'+today(),{...dayDoc(today()),plan:[{id:'m1',t:'12:30',e:'🥗',l:'ناهار: سالاد',c:'food',h:'',n:'',mk:'l',lbase:'ناهار'}]})");
+  assert.equal(a.run('planFor(today()).length'),1);assert.ok(a.run('mealCard(today(),planFor(today()))').includes('ناهار: سالاد'));assert.equal(a.run('mealCard(today(),[])'),'')});
+test('فایل برنامه با پشتیبان همراه: هر دو برمی‌گردند و فایل خراب نصفه وارد نمی‌شود',async()=>{const a=load(),day=['d-2026-12-01',{note:'یادداشت',updated:1e12}],go=p=>{a.ctx.__j=JSON.stringify({kind:'pack',docs:[day,['pack',p]]});return a.run('importFile({text:async()=>__j})')};
+  await assert.rejects(async()=>{try{await go({})}catch(e){throw new Error('bad')}});assert.equal(a.run("dayDoc('2026-12-01').note"),'');
+  await go({routines:[['morning','صبح',[['wake','⏰','بیداری',7]]]]});assert.equal(a.run("dayDoc('2026-12-01').note"),'یادداشت');assert.ok(a.run("docs.has('pack')"))});

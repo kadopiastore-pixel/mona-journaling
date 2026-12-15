@@ -161,7 +161,8 @@ function importPack(raw){const p=cleanDoc('pack',raw);if(!p||!p.routines.length)
   if(NATIVE&&!natRem())saveRem(REMIND.map(r=>({...r,on:true})));return ok}
 async function importFile(f){let j;try{j=JSON.parse(await f.text())}catch(e){throw 0}
   const list=Array.isArray(j)?j:j&&j.docs;if(!Array.isArray(list))throw 0;
-  if(j.kind==='pack'){const p=list.find(x=>Array.isArray(x)&&x[0]==='pack');if(!p)throw 0;importPack(p[1]);return'✓ برنامه‌ات وارد شد. نوشته‌هایت دست نخورد.'}
+  /* فایل برنامه می‌تواند نوشته‌های پشتیبان را هم همراه داشته باشد؛ اول نوشته‌ها، بعد برنامه */
+  if(j.kind==='pack'){const p=list.find(x=>Array.isArray(x)&&x[0]==='pack');if(!p||!cleanDoc('pack',p[1])?.routines.length)throw 0;const rest=list.filter(x=>x!==p);if(rest.length)await importFile({text:async()=>JSON.stringify({docs:rest,photos:j.photos})});importPack(p[1]);return'✓ برنامه‌ات وارد شد. نوشته‌هایت دست نخورد.'}
   let n=0,bad=0;const set=[];
   for(const row of list){if(!Array.isArray(row)){bad++;continue}const v=cleanDoc(row[0],row[1]);if(!v){bad++;continue}const l=docs.get(row[0]);if(l&&(v.updated||0)<(l.updated||0))continue;
     if(row[0]==='settings'){delete v.lock;if(l&&l.lock)v.lock=l.lock}set.push([row[0],v]);n++}
