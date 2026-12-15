@@ -104,7 +104,9 @@ function items369(k,base){if(!in369(k)||base.some(x=>x.id&&x.id.startsWith('m369
    {id:'m369b',t:'14:25',e:'✨',l:`۳-۶-۹: ${qs} ۶ بار بنویس`,c:'chakra',h:'',n:`روز ${n} از ۲۱ · عصر، ۶ بار بنویس.`},
    {id:'m369c',t:nt,e:'✨',l:`۳-۶-۹: ${qs} ۹ بار بنویس`,c:'chakra',h:'',n:`روز ${n} از ۲۱ · شب، قبل از خواب ۹ بار بنویس و با همان حس بخواب.`}]}
 const planBase=k=>{const b=(dayDoc(k).plan||applySpecial(k,tplDay(k)));return b.concat(items369(k,b))}
-const planFor=k=>planBase(k).filter(x=>!x.alt||altOn(k)).map(x=>x.mk?mealItem(x,k):x).filter(Boolean).map(x=>altSupp(x,k)).sort((a,b)=>a.t<b.t?-1:1);
+/* عنوان مدیتیشن صبح: مانترا از عنوان به توضیح می‌رود و اسم رنگ نوشته نمی‌شود */
+const chakT=x=>{const m=x.h==='mantra'&&/^مدیتیشن \+ مانترای (.+?): (.+)$/.exec(x.l);return m?{...x,l:`مدیتیشن: تعادل در چاکرای ${m[1]}`,n:'مانترا: '+m[2]+'\n'+x.n.replace(/^.*چاکرای .* · رنگ .*\n/,'')}:x};
+const planFor=k=>planBase(k).filter(x=>!x.alt||altOn(k)).map(x=>x.mk?mealItem(x,k):x).filter(Boolean).map(x=>chakT(altSupp(x,k))).sort((a,b)=>a.t<b.t?-1:1);
 /* تاریخچه‌ی کم‌حجم برنامه‌ی هفتگی: به‌جای کپی کل برنامه در هر روز گذشته، فقط تفاوت هر ویرایش نگه داشته می‌شود.
    هر وصله: {until: روز ویرایش, w: {روز هفته: {add:[شناسه‌های تازه], old:[نسخه‌ی قبلی موارد عوض‌شده یا حذف‌شده]}}} */
 const hist=()=>docs.get('tplHist')?.p||[];

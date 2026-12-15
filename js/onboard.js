@@ -52,8 +52,8 @@ W.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return
 W.addEventListener('change',ev=>{const p=ev.target.dataset.pick;if(p)ev.target.checked?ob.pick.add(p):ob.pick.delete(p);if(ev.target.id==='obRem')ob.rem=ev.target.checked});
 
 /* ---------- آموزش: روی خود صفحه، قدم‌به‌قدم ---------- */
-const TOUR=[['.quickrow','هر وقت حست عوض شد','حالت را ثبت کن، بنویس یا ابزارها را باز کن.'],
- ['.checkin,#ciOpen','صبح‌ها از اینجا شروع کن','خواب دیشب و حال صبح.'],
+const TOUR=[['.checkin,#ciOpen','صبح‌ها از اینجا شروع کن','خواب دیشب و حال صبح.'],
+ ['.quickrow','هر وقت حست عوض شد','حالت را ثبت کن، بنویس یا ابزارها را باز کن.'],
  ['.sec-plan','برنامه‌ی روز تو','دایره: تیک. اسم: ویرایش.'],
  ['nav [data-v=feed]','دفتر','همه‌ی نوشته‌ها و حال‌هایت اینجاست.'],
  ['nav [data-v=bucket]','باکت‌لیست','ایده‌ها، کتاب، فیلم و خرید.'],
