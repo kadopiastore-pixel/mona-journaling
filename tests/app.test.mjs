@@ -1,6 +1,6 @@
 // اجرا: node --test tests/
 import test from 'node:test';import assert from 'node:assert/strict';import {load,KEY} from './load.mjs';
-const onboard=(a,goals=['calm'])=>{a.run(`ob={step:3,name:'تست',goals:new Set(${JSON.stringify(goals)}),wake:'07:00',bed:'23:00',pick:null,rem:true};ob.pick=new Set(obItems().map(x=>x.h));obFinish()`);return a};
+const onboard=(a,goals=['calm'])=>{a.run(`ob={step:3,name:'تست',goals:new Set(${JSON.stringify(goals)}),wake:'07:00',bed:'23:00',pick:null,rem:true};ob.pick=new Set(obItems().map(rKey));obFinish()`);return a};
 const pack=(extra={})=>({app:'ruznegar',kind:'pack',v:3,docs:[['pack',{kind:'personal',name:'الف',tag:'own',modules:['love'],routines:[['morning','🌅',[['wake','⏰','بیداری'],['own1','🎨','عادت شخصی']]]],weekly:[['gym','🏋️‍♀️','ورزش',3,'sport']],tpl:{0:[{id:'a1',t:'08:00',e:'🎨',l:'کار شخصی',c:'morning',h:'own1'}],1:[],2:[],3:[],4:[],5:[],6:[]},seed:{s1:{bucket:[['💌','ایده‌ی شخصی','fun','']]}},...extra}]]});
 const imp=(a,j)=>{a.ctx.__j=JSON.stringify(j);return a.run('importFile({text:async()=>__j})')};
 

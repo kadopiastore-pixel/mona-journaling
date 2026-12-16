@@ -71,6 +71,7 @@ function todayView(){
   ${hello(k)}
   ${isT?focusChip():''}
   <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
+  ${isT?goalCards(k,plan,isOn)+courseCard():''}
   <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>
   ${checkinCard(k,d)}
   ${acc('grat','sec-grat','#f59e0b','🙏 شکرگزاری روز',gratN?`${fa(gratN)} از ۳ نوشته شده`:'سه چیز کوچک و واقعی',`<div>${d.grat.map((g,n)=>`<div class="task"><span class="num">${fa(n+1)}</span><input class="field" data-day="grat.${n}" value="${esc(g)}" aria-label="شکرگزاری ${fa(n+1)}" placeholder="امروز بابت این قدردانم…"></div>`).join('')}</div>`,isT&&gratN<3)}
@@ -84,7 +85,9 @@ function todayView(){
   ${mealCard(k,plan)}
   ${chakraCard(k)}
   ${planCard(k,d,plan,isOn,nowId)}
+  ${clsCard(k,d)}
   ${weekCard(k)}
+  ${isT?gardenRow():''}
   ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
   ${trackCard(k,d)}
   ${acc('night','sec-night','#64748b',isT?'🌙 مرور امشب':'🌙 مرور شب',nightN?`${fa(nightN)} بخش نوشته شده`:'بین ما، روزت و سؤال امروز',`<div>
@@ -99,7 +102,7 @@ function todayView(){
   ${onThisDay(k)}`;
   applyHidden();
 }
-const SECS=[['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['grat','🙏 شکرگزاری روز','.sec-grat'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['tasks','🎯 سه کار مهم','.sec-tasks'],['water','💧 نوشیدن آب','.sec-water'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['chakra','🕉️ کارت چاکرا','.chak'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['track','📏 ردیاب‌های من','.sec-tr'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec'],['prompt','💭 سؤال روز','.sec-prompt'],['otd','🕰️ همین روز در گذشته','.sec-otd']];
+const SECS=[['hero','✨ جمله‌ی روز و درصد پیشرفت','.hero'],['checkin','😴 خواب و حال صبح','.checkin,#ciOpen.mini'],['grat','🙏 شکرگزاری روز','.sec-grat'],['sky','🪐 آسمان، چارت و قمر در عقرب','.sec-sky'],['tasks','🎯 سه کار مهم','.sec-tasks'],['water','💧 نوشیدن آب','.sec-water'],['meal','🍽️ برنامه‌ی غذایی','.sec-meal'],['chakra','🕉️ کارت چاکرا','.chak'],['goals','🧭 هدف‌های من','.sec-goal,.gadd'],['course','🎓 دوره‌ها و روتین‌ها','.sec-course'],['plan','🗓️ برنامه‌ی روز','.sec-plan'],['cls','🎧 کلاس من','.sec-cls'],['garden','🌳 باغ','.sec-gard'],['m369','✨ تکنیک ۳-۶-۹','.c369'],['track','📏 ردیاب‌های من','.sec-tr'],['night','🌙 مرور شب','.sec-night'],['love','💞 امشب بین ما','.lsec'],['prompt','💭 سؤال روز','.sec-prompt'],['otd','🕰️ همین روز در گذشته','.sec-otd']];
 const secOk=k=>k==='meal'?!!MW:k==='m369'?!!M369:true;
 function applyHidden(){const off=settings().offSec||[];SECS.forEach(([k,,sel])=>{if(off.includes(k))document.querySelectorAll('#v-today '+sel.split(',').join(',#v-today ')).forEach(el=>el.remove())});
   /* عنوان گروهی که چیزی زیرش نمانده */document.querySelectorAll('#v-today .sec.day').forEach(h=>{const n=h.nextElementSibling;if(!n||n.matches('.sec.day'))h.remove()})}
@@ -154,7 +157,7 @@ function openItem(id){
   sheet={kind:'item',id,x:{...x},o:{...x}};
   const meta=habitMeta(),w=WD[wdOf(cur)];
   openSheet(`<div class="wrap"><div class="top"><h1 style="margin:0">${id?'ویرایش کار':'کار تازه'}</h1><button class="x" data-close aria-label="بستن">×</button></div>
-  ${x.n?`<div class="notebox">${esc(fill(x.n,cur))}</div>`:''}
+  ${x.n?`<div class="notebox">${esc(fill(x.n,cur))}</div>`:''}${x.act?`<button class="btn full" data-cx="go|${x.act}">${GO[x.act][0]} ${GO[x.act][1]}</button>`:''}
   <div class="lab">ساعت</div><input class="field" type="time" id="iT" value="${x.t}">
   <div class="lab">عنوان</div><input class="field" id="iL" value="${esc(x.l)}" placeholder="مثلاً قهوه با دوستان">
   ${x.l.includes('{')?'<p class="note">«{doc}» اسم مستند همان هفته و «{monthly}» کار ماهانه‌ی همان هفته را نشان می‌دهد.</p>':''}
@@ -172,6 +175,7 @@ function applyItem(del){if(LEGACY)return legacyMsg();
   const scope=document.querySelector('[name=sc]:checked').value,o=s.o,ch={},nid=s.id||'u'+Date.now().toString(36);
   ['t','e','l','c','h','n'].forEach(f=>{if(!s.id||x[f]!==o[f])ch[f]=x[f]});
   if(o&&o.mk&&(ch.l!==undefined||ch.n!==undefined))ch.mk='';
+  /* متن خود کاربر جای متن روزانه را می‌گیرد */if(o&&o.pl&&(ch.l!==undefined||ch.n!==undefined))ch.pl='';
   /* فقط فیلدهای عوض‌شده روی هر روز اعمال می‌شوند تا توضیح مخصوص هر روز (مثل منو و چاکرا) دست نخورد */
   const wds=scope==='all'?ALLD:[wdOf(cur)];
   /* کاری که تا حالا فقط در همین روز بوده، با «همه‌ی روزها» وارد برنامه‌ی همیشگی می‌شود */

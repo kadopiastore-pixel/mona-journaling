@@ -39,6 +39,8 @@ function loadPack(){const p=docs.get('pack')||{};PK=p;const arr=(x,d)=>Array.isA
   /* داده‌ی نسخه‌های قبلی (پیش از ۱.۱) که هنوز فایل برنامه‌اش وارد نشده */
   LEGACY=!docs.has('pack')&&!!((docs.get('settings')||{}).tplVer||(docs.get('settings')||{}).monaSeed||[...docs.keys()].some(k=>/^(d-|en-)/.test(k)))}
 
+/* دکمه‌های صفحه‌های تازه: data-cx="کار|ورودی" */
+const CX={};
 const START=new Date(2026,10,20);
 const $=id=>document.getElementById(id);
 const NATIVE=window.Android||null; /* داخل اپ اندروید (APK) */
@@ -109,7 +111,7 @@ function items369(k,base){if(!in369(k)||base.some(x=>x.id&&x.id.startsWith('m369
 const planBase=k=>{const b=(dayDoc(k).plan||applySpecial(k,tplDay(k)));return b.concat(items369(k,b))}
 /* عنوان مدیتیشن صبح: مانترا از عنوان به توضیح می‌رود و اسم رنگ نوشته نمی‌شود */
 const chakT=x=>{const m=x.h==='mantra'&&/^مدیتیشن \+ مانترای (.+?): (.+)$/.exec(x.l);return m?{...x,l:`مدیتیشن: تعادل در چاکرای ${m[1]}`,n:'مانترا: '+m[2]+'\n'+x.n.replace(/^.*چاکرای .* · رنگ .*\n/,'')}:x};
-const planFor=k=>planBase(k).filter(x=>!x.alt||altOn(k)).map(x=>x.mk?mealItem(x,k):x).filter(Boolean).map(x=>chakT(altSupp(x,k))).sort((a,b)=>a.t<b.t?-1:1);
+const planFor=k=>planBase(k).filter(x=>!x.alt||altOn(k)).map(x=>x.mk?mealItem(x,k):x).filter(Boolean).map(x=>x.pl?poolItem(x,k):x).map(x=>chakT(altSupp(x,k))).sort((a,b)=>a.t<b.t?-1:1);
 /* تاریخچه‌ی کم‌حجم برنامه‌ی هفتگی: به‌جای کپی کل برنامه در هر روز گذشته، فقط تفاوت هر ویرایش نگه داشته می‌شود.
    هر وصله: {until: روز ویرایش, w: {روز هفته: {add:[شناسه‌های تازه], old:[نسخه‌ی قبلی موارد عوض‌شده یا حذف‌شده]}}} */
 const hist=()=>docs.get('tplHist')?.p||[];
@@ -150,6 +152,7 @@ function actsOn(k){const s=new Set(),d=dayDoc(k);Object.keys(d.habits).forEach(h
   if(d.sleep.q>=4)s.add('sleepgood');else if(d.sleep.q&&d.sleep.q<=2)s.add('sleepbad');
   entriesOf(k).forEach(e=>(e.acts||[]).forEach(a=>s.add(a)));return s}
 function dayMood(){const s=new Map();for(const e of entries()){const k=kOf(e.ts);const a=s.get(k)||[0,0];a[0]+=e.mood;a[1]++;s.set(k,a)}const r=new Map();s.forEach((a,k)=>r.set(k,a[0]/a[1]));return r}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cx]');if(!b||b.disabled)return;const[a,...r]=b.dataset.cx.split('|');CX[a]&&CX[a](...r,b)});
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
 const LSKEY='daylio-mona';
 let saveT=0,dirty=false;
@@ -161,13 +164,13 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 addEventListener('storage',e=>{if(e.key!==LSKEY||!e.newValue)return;try{const L=JSON.parse(e.newValue);docs=new DocMap(L.filter(([id,v])=>cleanDoc(id,v)));DocMap.ver++;loadPack();if(!sheet)refresh()}catch(_){}});
 
 /* ---------- بررسی سلامت داده ---------- */
-const RAWKEYS=new Set(['id','e','c','h','k','mk','col','b','wk','ty','st','day','at','photo']);
+const RAWKEYS=new Set(['id','e','c','h','k','mk','col','b','wk','ty','st','day','at','photo','pl','act']);
 const strip=s=>s.replace(/[<>"'&`]/g,'');
 function scrub(o,key,depth=0){if(depth>12)return null;if(typeof o==='string')return RAWKEYS.has(key)?strip(o):o;if(Array.isArray(o))return o.map(x=>scrub(x,'',depth+1));
   if(o&&typeof o==='object'){const r={};for(const[a,b]of Object.entries(o)){if(a==='__proto__')continue;r[strip(a)]=scrub(b,a,depth+1)}return r}return o}
 const isT=t=>typeof t==='string'&&/^\d\d:\d\d$/.test(t),S=x=>typeof x==='string'?x:x==null?'':String(x);
 const okItem=x=>x&&typeof x==='object'&&isT(x.t);
-const fixItem=x=>({...x,id:strip(S(x.id))||'u'+Math.random().toString(36).slice(2),e:strip(S(x.e)),l:S(x.l),n:S(x.n),h:strip(S(x.h)),c:CAT[x.c]?x.c:'rest'});
+const fixItem=({pl,act,...x})=>({...x,...(PLRE.test(pl)?{pl}:{}),...(GO[act]?{act}:{}),id:strip(S(x.id))||'u'+Math.random().toString(36).slice(2),e:strip(S(x.e)),l:S(x.l),n:S(x.n),h:strip(S(x.h)),c:CAT[x.c]?x.c:'rest'});
 const fixPlan=L=>L.filter(okItem).map(fixItem);
 const fixRout=C=>C.filter(c=>Array.isArray(c)&&CAT[c[0]]&&Array.isArray(c[2])).map(c=>[c[0],strip(S(c[1])),c[2].filter(x=>Array.isArray(x)&&x[0]).map(x=>[strip(S(x[0])),strip(S(x[1])),S(x[2]),...(x.length>3?[+x[3]||7]:[])])]);
 /* سند را سالم و بی‌خطر برمی‌گرداند؛ اگر قابل استفاده نباشد null */
@@ -185,11 +188,14 @@ function cleanDoc(id,v){if(typeof id!=='string'||!/^[\w-]{1,80}$/.test(id)||!v||
   if(['bucket','media','shop','trash'].includes(id)){d.items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x==='object');d.items.forEach(x=>{if(id!=='trash'){x.t=S(x.t);if(x.note)x.note=S(x.note)}});return d}
   if(id.startsWith('jr-')){d.ts=+d.ts;if(!isFinite(d.ts)||!/^\d{4}-\d\d-\d\d$/.test(d.k))return null;d.kind=strip(S(d.kind));d.a=(Array.isArray(d.a)?d.a:[]).map(S);if(d.q)d.q=S(d.q);return d}
   if(id==='dates'){d.items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.id&&/^\d{4}-\d\d-\d\d$/.test(x.k)).map(x=>({...x,t:S(x.t),e:strip(S(x.e))}));return d}
+  if(id.startsWith('c-')){const f={};Object.entries(d.fin||{}).forEach(([n,x])=>{if(+n>0&&+n<400&&/^\d{4}-\d\d-\d\d$/.test(x?.k))f[+n]={k:x.k,ty:['f','s','x'].includes(x.ty)?x.ty:'f'}});d.fin=f;d.g=strip(S(d.g));const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};d.st=o(d.st);const w={};Object.entries(o(d.w)).forEach(([k,v])=>w[k]=S(v));d.w=w;return d}
+  if(id==='rt'){const g={};Object.entries(d.g||{}).forEach(([k,r])=>{const A=x=>(Array.isArray(x)?x:[]).map(y=>strip(S(y)));if(r&&typeof r==='object')g[k]={ids:A(r.ids),all:A(r.all),ans:(Array.isArray(r.ans)?r.ans:[]).map(x=>(Array.isArray(x)?x:[]).map(S)),at:strip(S(r.at)),from:/^\d{4}-\d\d-\d\d$/.test(r.from)?r.from:today(),...(r.v>1?{v:2}:{}),...(Array.isArray(r.no)?{no:A(r.no)}:{}),...(r.ed&&typeof r.ed==='object'?{ed:Object.fromEntries(Object.entries(r.ed).map(([h,e])=>[strip(h),{...(isT(e?.t)?{t:e.t}:{}),...(Array.isArray(e?.days)&&e.days.some(w=>ALLD.includes(w))?{days:ALLD.filter(w=>e.days.includes(w))}:{})}]))}:{})}});d.g=g;return d}
+  if(id==='cls'){d.items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.id&&x.l).map(x=>({id:strip(S(x.id)),l:S(x.l),url:/^https?:\/\//.test(x.url)?S(x.url):'',w:['am','day','pm','wk'].includes(x.w)?x.w:'pm',d:+x.d||0,rid:+x.rid||0}));return d}
   if(id==='focus')return cleanFocus(d);
   if(id==='love'){['mem','conf'].forEach(f=>d[f]=(Array.isArray(d[f])?d[f]:[]).filter(x=>x&&x.id&&/^\d{4}-\d\d-\d\d$/.test(x.k)));return d}
   if(id==='settings'){d.custom=(Array.isArray(d.custom)?d.custom:[]).filter(x=>x&&x.k).map(x=>({k:strip(S(x.k)),l:S(x.l)}));
     const trk=L=>(Array.isArray(L)?L:[]).filter(x=>x&&x.k).map(x=>({k:strip(S(x.k)),e:strip(S(x.e)),l:S(x.l),ty:x.ty==='scale'?'scale':'num',u:S(x.u)}));['track','ownTrack'].forEach(f=>{if(d[f])d[f]=trk(d[f])});
-    if(d.remind)d.remind=(Array.isArray(d.remind)?d.remind:[]).filter(okItem).map(r=>({...r,id:+r.id||0,e:strip(S(r.e)),l:S(r.l)}));if(d.name!=null)d.name=S(d.name).slice(0,30);if(d.birth){const b=d.birth;if(/^\d{4}-\d\d-\d\d$/.test(b.k)&&!isNaN(dateOf(b.k)))d.birth={k:b.k,t:/^([01]\d|2[0-3]):[0-5]\d$/.test(b.t)?b.t:'',c:strip(S(b.c))};else delete d.birth}return d}
+    if(d.remind)d.remind=(Array.isArray(d.remind)?d.remind:[]).filter(okItem).map(r=>({...r,id:+r.id||0,e:strip(S(r.e)),l:S(r.l)}));if(d.name!=null)d.name=S(d.name).slice(0,30);if(d.gon)d.gon=(Array.isArray(d.gon)?d.gon:[]).map(x=>strip(S(x)));if(d.goals)d.goals=(Array.isArray(d.goals)?d.goals:[]).map(x=>strip(S(x)));if(d.birth){const b=d.birth;if(/^\d{4}-\d\d-\d\d$/.test(b.k)&&!isNaN(dateOf(b.k)))d.birth={k:b.k,t:/^([01]\d|2[0-3]):[0-5]\d$/.test(b.t)?b.t:'',c:strip(S(b.c))};else delete d.birth}return d}
   return d}
 function loadDocs(){const raw=localStorage.getItem(LSKEY);if(!raw)return;try{const s=JSON.parse(raw);if(!Array.isArray(s))throw 0;let bad=0;docs=new DocMap();s.forEach(([id,v])=>{const c=cleanDoc(id,v);c?docs.set(id,c):bad++});if(bad)localStorage.setItem(LSKEY+'-old',raw)}
   catch(e){try{localStorage.setItem(LSKEY+'-old',raw)}catch(_){}setTimeout(()=>toast('بخشی از داده‌ها خوانده نشد. فایل پشتیبانت را وارد کن.'),800)}}
