@@ -7,6 +7,9 @@ function monthOf(off){const now=new Date(),tp=pparts(now);let y=tp.year,m=tp.mon
   const d=new Date(now);d.setDate(d.getDate()-off*31-tp.day-3);for(let g=0;g<80;g++){const p=pparts(d);if(p.year===y&&p.month===m&&p.day===1)break;d.setDate(d.getDate()+1)}
   const first=new Date(d),days=[];while(pparts(d).month===m){days.push(keyOf(d));d.setDate(d.getDate()+1)}return{first,days}}
 const donut=(p,col,lab,sub)=>`<div><div class="donut"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.6"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="${p>0?'round':'butt'}" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${fa(p)}٪</b></div><small><b style="color:var(--ink)">${lab}</b><br>${sub}</small></div>`;
+/* بالای «مسیر»: هر هدف با کارهای امروزش، دوره‌ها و باغ */
+function pathHead(){const t=today(),d=dayDoc(t),acts=actsOn(t),isOn=x=>x.h?(!!d.habits[x.h]||acts.has(x.h)):!!d.done[x.id],plan=planFor(t);
+  return`<div class="top"><h1>🧭 مسیر</h1></div>${goalCards(t,plan,isOn)}${courseCard()}${gardenRow()}`}
 function monthView(){
   const t=today(),{first,days}=monthOf(monOff),N=days.length,w0=wdOf(days[0]),wkI=i=>Math.floor((w0+i)/7),nW=wkI(N-1)+1;
   const sets0=days.map(k=>k<=t?actsOn(k):null),logged=days.map((k,i)=>!!sets0[i]&&(sets0[i].size>0||hasPage(dayDoc(k))||entriesOf(k).length>0)),sets=sets0.map((x,i)=>logged[i]?x:null),unl=days.filter((k,i)=>k<=t&&!logged[i]).length;
@@ -43,7 +46,7 @@ function monthView(){
    <span class="nm s">درصد</span>${dayPct.map(v=>`<span class="mn" style="${v!=null&&v>=80?'color:var(--m5);font-weight:800':''}">${v==null?'':fa(v)}</span>`).join('')}<span></span>
    <span class="nm s">پیشرفت روزانه</span>${dayPct.map((v,i)=>`<div class="mbar"><span style="height:${v||0}%;background:${WC[wkI(i)%WC.length]}"></span></div>`).join('')}<span></span></div>`;
   const bar=(lab,p,col,r)=>`<div class="hrow"><span>${lab}</span><div class="hbar"><span style="width:${Math.min(p,100)}%;background:${col}"></span></div><b>${r}</b></div>`;
-  $('v-habits').innerHTML=`<div class="top"><h1>✅ عادت‌ها</h1><div style="display:flex;gap:6px"><button class="btn sm" data-lib="h">💡 پیشنهادها</button><button class="btn sm" id="hAdd">➕ تازه</button></div></div>${modeSeg()}
+  $('v-habits').innerHTML=`${pathHead()}<div class="top"><h2 style="margin:6px 0 0">✅ عادت‌ها</h2><div style="display:flex;gap:6px"><button class="btn sm" data-lib="h">💡 پیشنهادها</button><button class="btn sm" id="hAdd">➕ تازه</button></div></div>${modeSeg()}
   <div class="daynav"><button class="rnd" id="mNext" aria-label="ماه بعد" ${monOff===0?'disabled':''}>›</button><div class="c"><b>${first.toLocaleDateString('fa-IR-u-ca-persian',{month:'long',year:'numeric'})}</b><small>${monOff===0?'ماه جاری':fa(monOff)+' ماه پیش'} · ${fa(D)} عادت روزانه</small></div><button class="rnd" id="mPrev" aria-label="ماه قبل">‹</button></div>
   <div class="donuts">${donut(monthPct,'#7c3aed','پیشرفت ماه','عادت‌های روزانه')}${donut(weekPct,'#0ea5e9',monOff===0?'این هفته':'هفته‌ی آخر','عادت‌های روزانه')}${WEEKLY.length?donut(wgPct,'#f97316','هدف‌های هفتگی',fa(got)+' از '+fa(need)):donut(Math.round(daily.filter(x=>actsOn(t).has(x.h)).length/D*100),'#f97316','امروز','تا این ساعت')}</div>
   <div class="card"><h2>📈 روند پیشرفت روزانه ${best[0]!=null?`<small>بهترین روز: ${fa(best[1]+1)}ام با ${fa(best[0])}٪</small>`:''}</h2>${pts.length?`<div class="wave">${wave}</div><div class="wlab"><span>۱</span><span>${fa(Math.ceil(N/2))}</span><span>${fa(N)}</span></div>`:'<div class="empty">هنوز روزی از این ماه ثبت نشده.</div>'}</div>
@@ -62,7 +65,7 @@ function habitsView(){hMode=hMode||(PK.kind==='personal'?'month':'week');if(hMod
   const body=routines().map(([c,e,items])=>`<div class="g" style="--c:${CAT[c][1]}">${e} ${CAT[c][0]}</div>${items.map(([h,em,l])=>row(h,em,l,targetOf(h),CAT[c][1])).join('')}`).join('')
    +(!WEEKLY.length?'':`<div class="g" style="--c:${CAT.fun[1]}">🗓️ برنامه‌ی هفتگی</div>${WEEKLY.map(([h,e,l,tg,c])=>row(h,e,l,tg,CAT[c][1])).join('')}`);
   let st=0,k=t;const any=s=>s.size>0;if(!any(actsOn(k)))k=shift(k,-1);while(any(actsOn(k))&&st<400){st++;k=shift(k,-1)}
-  $('v-habits').innerHTML=`<div class="top"><h1>✅ عادت‌ها</h1><div style="display:flex;gap:6px"><button class="btn sm" data-lib="h">💡 پیشنهادها</button><button class="btn sm" id="hAdd">➕ تازه</button></div></div>${modeSeg()}
+  $('v-habits').innerHTML=`${pathHead()}<div class="top"><h2 style="margin:6px 0 0">✅ عادت‌ها</h2><div style="display:flex;gap:6px"><button class="btn sm" data-lib="h">💡 پیشنهادها</button><button class="btn sm" id="hAdd">➕ تازه</button></div></div>${modeSeg()}
   <div class="daynav"><button class="rnd" id="wNext" aria-label="هفته‌ی بعد" ${wkOff===0?'disabled':''}>›</button><div class="c"><b>${wkOff===0?'این هفته':wkOff===1?'هفته‌ی قبل':fa(wkOff)+' هفته پیش'}</b><small>${fmt(wk[0],{day:'numeric',month:'long'})} تا ${fmt(wk[6],{day:'numeric',month:'long'})}</small></div><button class="rnd" id="wPrev" aria-label="هفته‌ی قبل">‹</button></div>
   <div class="big"><div><b>${fa(hit)} از ${fa(total)}</b><small>به هدف هفته رسیده</small></div><div><b>🔥 ${fa(st)}</b><small>روز پشت سر هم</small></div><div><b>${fa(total?Math.round(hit/total*100):0)}٪</b><small>موفقیت این هفته</small></div></div>
   <div class="card"><div class="grid">${wk.map((k,i)=>`<span class="h ${k===t?'t':''}">${WD[i].slice(0,1)}<br>${fa(pparts(dateOf(k)).day)}</span>`).join('')}<span class="h">هدف</span>${body}</div></div>

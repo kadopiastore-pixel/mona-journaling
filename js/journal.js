@@ -59,6 +59,8 @@ function feedView(){
   $('v-feed').innerHTML=`<div class="top"><h1>📖 دفتر من</h1><div style="display:flex;gap:6px"><button class="btn sm" id="pdfOut" aria-label="خروجی PDF از روزهای نمایش‌داده‌شده">📄 PDF</button><button class="btn sm" id="copyAll" aria-label="کپی متن همه‌ی روزها">📋 کپی</button></div></div>
   <p class="note" style="margin:-4px 0 14px">همه‌ی نوشته‌ها و حال‌هایت</p>
   <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button></div>
+  ${gratCard()}
+  ${onThisDay(today())}
   <div class="pills"><span>🔥 <b>${fa(st)}</b> روز پشت سر هم</span><span>📅 <b>${fa(all.length)}</b> روز ثبت‌شده</span>${nm?`<button data-love="mem">📦 <b>${fa(nm)}</b> خاطره</button>`:''}</div>
   <div class="btabs fm" role="tablist" style="grid-template-columns:1fr 1fr;margin-top:8px"><button role="tab" class="${fMode==='list'?'on':''}" aria-selected="${fMode==='list'}" data-fm="list">📜 فهرست روزها</button><button role="tab" class="${fMode==='cal'?'on':''}" aria-selected="${fMode==='cal'}" data-fm="cal">🗓️ تقویم</button></div>
   ${fMode==='cal'?feedCal():`<div class="card fbar"><input class="field" id="fSearch" type="search" placeholder="🔎 جست‌وجو در نوشته‌ها و خاطره‌ها" value="${esc(fQ)}">

@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {load,KEY} from './load.mjs';
+const onboard=(a,goals=['calm'])=>{a.run(`ob={step:3,name:'تست',goals:new Set(${JSON.stringify(goals)}),wake:'07:00',bed:'23:00',pick:null,rem:true};ob.pick=new Set(obItems().map(rKey));obFinish()`);return a};
 const clock=a=>a.run("{const D=Date;globalThis.__off=0;globalThis.Date=class extends D{constructor(...x){x.length?super(...x):super(D.now()+__off)}static now(){return D.now()+__off}}}");
 test('درخت: کامل شدن، رها کردن، ادامه بعد از بسته شدن اپ',()=>{const a=load();clock(a);a.run("startFocus(25,'work','x')");assert.equal(a.run('focusDoc().s.length'),0);
   const b=load({[KEY]:a.st[KEY]});clock(b);b.run('__off=26*6e4;tickFocus()');assert.equal(b.run('focusDoc().s[0].ok'),true);assert.equal(b.run('focusDoc().s[0].m'),25);assert.equal(b.run('focusDoc().run'),null);assert.equal(b.run('settings().focusMin'),25);
@@ -22,8 +23,10 @@ test('فایل برنامه با پشتیبان همراه: هر دو برمی�
   await go({routines:[['morning','صبح',[['wake','⏰','بیداری',7]]]]});assert.equal(a.run("dayDoc('2026-12-01').note"),'یادداشت');assert.ok(a.run("docs.has('pack')"))});
 test('چاکرا: عنوان بدون مانترا و اسم رنگ؛ مانترا در توضیح',()=>{const a=load();for(let i=0;i<7;i++){const h=a.run(`chakraCard(shift(today(),${i}))`),s=h.slice(0,h.indexOf('</summary>')),m=a.run(`CHAKRA[wdOf(shift(today(),${i}))].m`);assert.ok(s.includes('روز ایجاد تعادل در چاکرای')&&!s.includes(m)&&h.includes(m))}
   const x=a.json("chakT({h:'mantra',l:'مدیتیشن + مانترای گلو: HAM (هَم)',n:'💙 چاکرای گلو · رنگ آبی\\n۵ دقیقه'})");assert.equal(x.l,'مدیتیشن: تعادل در چاکرای گلو');assert.equal(x.n,'مانترا: HAM (هَم)\n۵ دقیقه');assert.equal(a.json("chakT({h:'mantra',l:'متن خودم',n:''})").l,'متن خودم')});
-test('امروز: ترتیب بخش‌ها از سلام صبح تا مرور شب',()=>{const a=load();a.run('todayView()');const h=a.els['v-today'].innerHTML,P=['class="hello"','card hero','quickrow','card checkin','sec-grat','sec-sky','sec-tasks','sec-water','acc chak','sec-plan','sec-night','lsec','data-day="note"','sec-prompt'].map(x=>h.indexOf(x));
-  assert.ok(P.every((x,i)=>x>=0&&(!i||x>P[i-1])),P.join())});
+test('امروز: فقط کار امروز؛ بقیه در مسیر، دفتر و من',()=>{const a=onboard(load(),['calm','love']);a.run('todayView()');const h=a.els['v-today'].innerHTML,ord=(h,L)=>{const P=L.map(x=>h.indexOf(x));assert.ok(P.every((x,i)=>x>=0&&(!i||x>P[i-1])),L.map((x,i)=>x+':'+P[i]).join())};
+  ord(h,['class="hello"','card hero','quickrow','card checkin','sec-now','sec-plan','sec-water','sec-tasks']);for(const x of ['sec-grat','sec-sky','sec-goal','sec-gard','sec-tr','sec-otd'])assert.ok(!h.includes(x),x);
+  a.run("cur=shift(today(),-1);todayView()");ord(a.els['v-today'].innerHTML,['card checkin','sec-plan','sec-tasks','sec-night','lsec','data-day="note"']);
+  a.run("cur=today();feedView();statsView();habitsView()");assert.ok(a.els['v-feed'].innerHTML.includes('sec-grat'));for(const x of ['goalrow','sec-tr','sec-sky'])assert.ok(a.els['v-stats'].innerHTML.includes(x),x);assert.ok(a.els['v-habits'].innerHTML.includes('sec-goal'))});
 test('هر ایموجی رابط کاربری تصویر خودش را دارد',async()=>{const fs=await import('fs'),a=load(),seg=new Intl.Segmenter('fa',{granularity:'grapheme'}),miss=new Set();
   for(const f of ['index.html','copy.fa.js',...fs.readdirSync('js').map(x=>'js/'+x)])for(const{segment:s}of seg.segment(fs.readFileSync(f,'utf8')))if(/\p{Extended_Pictographic}/u.test(s)&&(!(p=>p.startsWith('data:')||fs.existsSync(p))(a.run(`ejSrc(${JSON.stringify(s)})`))||!a.run(`EJRE.lastIndex=0;EJRE.test(${JSON.stringify(s)})`)))miss.add(s);
   assert.deepEqual([...miss],[])});

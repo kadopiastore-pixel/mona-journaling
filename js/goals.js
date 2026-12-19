@@ -19,4 +19,4 @@ Object.assign(CX,{
  gsel:g=>{const a=sheet.sel;sheet.sel=a.includes(g)?a.filter(x=>x!==g):a.concat(g).slice(-3);keepY(openGoals)},
  gsty:k=>{sheet.sty=k;keepY(openGoals)},
  gsave:()=>{const s=sheet,fresh=s.sel.filter(g=>!rtDoc().g[g]);setSettings({goals:s.sel,sty:s.sty});syncGoals();if(fresh.length&&!LEGACY)return openRout(fresh[0],fresh.slice(1));closeSheet();refresh();toast('ذخیره شد.')},
- back:()=>show('today')});
+ back:()=>show('habits')});

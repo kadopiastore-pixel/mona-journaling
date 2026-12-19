@@ -66,13 +66,12 @@ W.addEventListener('change',ev=>{const p=ev.target.dataset.obk;if(p)ev.target.ch
 /* ---------- آموزش: روی خود صفحه، قدم‌به‌قدم ---------- */
 const TOUR=[['.checkin,#ciOpen','صبح‌ها از اینجا شروع کن','خواب دیشب و حال صبح.'],
  ['.quickrow','هر وقت حست عوض شد','حالت را ثبت کن، بنویس یا ابزارها را باز کن.'],
- ['.sec-goal','هدف تو','کارهای امروز این هدف و ابزارهایش، یک‌جا. بازش کن.'],
- ['.sec-course','دوره‌ها و روتین‌ها','دوره را ادامه بده یا یک روتین تازه بساز.'],
+ ['.sec-now','الان نوبت چیست','کار بعدی امروز. تیکش بزن یا بازش کن.'],
  ['.sec-plan','برنامه‌ی روز تو','دایره: تیک. اسم: ویرایش.'],
  ['nav [data-v=feed]','دفتر','همه‌ی نوشته‌ها و حال‌هایت اینجاست.'],
  ['nav [data-v=bucket]','باکت‌لیست','ایده‌ها، کتاب، فیلم و خرید.'],
- ['nav [data-v=habits]','عادت‌ها','پیشرفت عادت‌هایت را ببین.'],
- ['nav [data-v=stats]','آمار و تنظیمات','نمودارها، یادآورها و پشتیبان‌گیری.']];
+ ['nav [data-v=habits]','مسیر','هدف‌ها، روتین‌ها، دوره‌ها، باغ و عادت‌ها.'],
+ ['nav [data-v=stats]','من','هدف‌هایم، ردیاب‌ها، آمار، تنظیمات و پشتیبان.']];
 let tourI=-1;
 function tour(){if(sheet)closeSheet();if(view!=='today'||cur!==today()){cur=today();show('today')}tourI=-1;$('tour').hidden=false;tourGo(1)}
 function tourGo(d){let i=tourI+d;while(TOUR[i]&&!document.querySelector(TOUR[i][0]))i+=d;if(i<0)return;if(!TOUR[i])return tourEnd();tourI=i;const[sel,h,t]=TOUR[i],el=document.querySelector(sel),fixed=!!el.closest('nav');

@@ -1,2 +1,2 @@
 /* ساخته‌ی tools/sw-files.cjs */
-const APPV='e801';
+const APPV='a72d';
