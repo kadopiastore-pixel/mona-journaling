@@ -1,4 +1,4 @@
-document.querySelectorAll('nav [data-st]').forEach(i=>i.src=ST[i.dataset.st]);
+document.querySelectorAll('nav [data-st]').forEach(i=>i.src=ST[i.dataset.st]||ejSrc(i.dataset.e));
 /* ---------- پوسته و راه‌اندازی ---------- */
 function refresh(){({today:todayView,feed:feedView,habits:habitsView,stats:statsView,bucket:bucketView,courses:coursesView,garden:gardenView})[view]()}
 function show(v){view=v;['today','feed','habits','stats','bucket','courses','garden'].forEach(x=>$('v-'+x).hidden=x!==v);$('backMe').hidden=!SUB[v];document.querySelectorAll('nav [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(SUB[v]?'habits':v)));refresh();scrollTo(0,0)}

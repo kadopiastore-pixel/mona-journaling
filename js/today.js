@@ -46,19 +46,20 @@ function mealCard(k,plan){const L=plan.filter(x=>x.mk||x.c==='food'&&!/زنجب�
 /* نوشته‌های قدیمی هست ولی فایل برنامه هنوز وارد نشده */
 const legacyCard=()=>LEGACY&&settings().lgOff!==2?'<div class="card install"><span style="font-size:24px">🍽️</span><p><b>برنامه‌ات هنوز وارد نشده</b><small>فایل «همه‌چیز با هم» را انتخاب کن.</small></p><button class="btn sm" id="lgPlan">وارد کردن</button><button class="btn sm" id="lgHide" aria-label="بستن این پیام">×</button></div>':'';
 /* آب داخل برنامه‌ی روز */
-function waterStrip(k,d){if(k>today())return'';const ginger=!!d.habits.ginger,hasWarm=!!habitMeta().ginger||!!settings().warm;return`<div class="cisep"></div><div class="sec-water"><div class="ciq">💧 نوشیدن آب <small>${fa(d.water)} از ۸${hasWarm&&ginger?' + 🍯':''}</small></div>
+function waterStrip(k,d){if(k>today())return'';const ginger=!!d.habits.ginger,hasWarm=!!habitMeta().ginger||!!settings().warm;return`<div class="sec-water"><div class="ciq">💧 نوشیدن آب <small>${fa(d.water)} از ۸${hasWarm&&ginger?' + 🍯':''}</small></div>
    ${hasWarm?`<button class="warmd ${ginger?'on':''}" id="gingerCup" aria-pressed="${ginger}"><span>🍯</span><div><b>آب ولرم با لیمو، عسل و زنجبیل</b><small>${ginger?'نوشیدم':'یک لیوان، جدا از ۸ لیوان آب'}</small></div><i aria-hidden="true">${ginger?'✓':''}</i></button>`:''}
-   <div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div>${hasWarm?'':'<button class="ghost" id="addWarm">➕ آب ولرم با لیمو و عسل</button>'}</div>`}
+   <div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup ${n<=d.water?'on':''}" data-cup="${n}" aria-label="لیوان ${fa(n)}" aria-pressed="${n<=d.water}"></button>`).join('')}</div>${hasWarm?'':'<button class="ghost" id="addWarm">➕ آب ولرم با لیمو و عسل</button>'}</div><div class="cisep"></div>`}
 /* الان نوبت چیست: آخرین کار عقب‌افتاده‌ی امروز، وگرنه کار بعدی */
-function nowCard(k,plan,isOn,hm){const L=plan.filter(x=>!isOn(x)),x=L.filter(i=>i.t<=hm).at(-1)||L[0];
+const nowOf=(plan,isOn,hm)=>{const L=plan.filter(x=>!isOn(x));return L.filter(i=>i.t<=hm).at(-1)||L[0]};
+function nowCard(k,plan,isOn,hm){const L=plan.filter(x=>!isOn(x)),x=nowOf(plan,isOn,hm);
   if(!x)return plan.length?'<div class="card sec-now"><h2>⏭️ الان <small>کارهای امروز تمام شد</small></h2></div>':'';const c=x.col||(CAT[x.c]||CAT.rest)[1];
-  return`<div class="card sec-now"><h2>⏭️ ${x.t<=hm?'الان':'کار بعدی'} <small>${fa(L.length)} کار مانده</small></h2><ul class="tl"><li class="it now" style="--c:${c}"><span class="tm">${faT(x.t)}</span><span class="em">${x.e||'•'}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button><button class="ck" data-ck="${x.id}" aria-label="${esc(fill(x.l,k))} انجام شد" aria-pressed="false"></button></li></ul>${x.act&&GO[x.act]?`<button class="btn full" data-cx="go|${x.act}">${GO[x.act][0]} ${GO[x.act][1]}</button>`:''}</div>`}
-function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,past=isT?Math.max(plan.findIndex(x=>x.id===nowId),0):0,list=planAll?plan:plan.slice(past);
+  return`<div class="card sec-now"><h2>⏭️ ${x.t<=hm?'الان':'کار بعدی'} <small>${fa(L.length)} کار مانده</small></h2><ul class="tl"><li class="it now" style="--c:${c}"><span class="tm">${faT(x.t)}</span><span class="em">${x.e||'•'}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button></li></ul><div class="row2">${x.act&&GO[x.act]?`<button class="btn" data-cx="go|${x.act}">${GO[x.act][0]} ${GO[x.act][1]}</button>`:''}<button class="pri" data-ck="${x.id}">✓ انجام شد</button></div></div>`}
+function planCard(k,d,plan,isOn,nowId){const t=today(),isT=k===t,past=isT?Math.max(plan.findIndex(x=>x.id===nowId),0):0,hm=new Date().toTimeString().slice(0,5),nx=isT&&nowOf(plan,isOn,hm),list=(planAll?plan:plan.slice(past)).filter(x=>x!==nx);
   const doneN=plan.filter(isOn).length;
   return`<div class="card sec-plan"><h2>🗓️ ${isT?'برنامه‌ی امروز':'برنامه‌ی این روز'} <small>${fa(doneN)} از ${fa(plan.length)} انجام شد</small></h2>
+   ${waterStrip(k,d)}
    ${past?`<button class="ghost past" id="planAll" aria-expanded="${planAll}">${planAll?'بستن ساعت‌های قبل':`ساعت‌های قبل (${fa(past)})`}</button>`:''}
    ${plan.length?`<ul class="tl">${list.map(x=>{const c=x.col||(CAT[x.c]||CAT.rest)[1],on=isOn(x);return`<li class="it ${on?'done':''} ${x.id===nowId?'now':''}" style="--c:${c}"><span class="tm">${faT(x.t)}</span><span class="em">${x.e||'•'}</span><button class="lb" data-edit="${x.id}">${esc(fill(x.l,k))}${x.n?' <i class="inf">ⓘ</i>':''}</button><button class="ck ${on?'on':''}" data-ck="${x.id}" aria-label="${esc(fill(x.l,k))} انجام شد" aria-pressed="${on}">${on?'✓':''}</button></li>`}).join('')}</ul>`:`<div class="empty" style="padding:8px 0 14px">هنوز برنامه‌ای نداری.</div>`}
-   ${waterStrip(k,d)}
    <div class="row2"><button class="btn sm" id="addItem">➕ کار تازه</button><button class="btn sm" data-lib="plan">💡 پیشنهادها</button></div>
    ${d.plan?`<p style="text-align:center;margin:8px 0 0"><button class="btn sm" id="resetDay">↩️ بازگردانی برنامه‌ی معمول ${WD[wdOf(k)]}</button></p>`:''}</div>`}
 function todayView(){
@@ -90,9 +91,8 @@ function todayView(){
   ${hello(k)}
   ${isT&&night?nightBox:''}
   ${isT?focusChip():''}
-  <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
-  <div class="quickrow"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>
   ${checkinCard(k,d)}
+  ${!isT||docs.get(amId(k))?`<div class="quickrow qsoft"><button data-act="mood">😊<span>الان چه حسی داری؟</span></button><button data-act="write">✍️<span>بنویس</span></button><button data-act="tools">🧰<span>ابزارها</span></button></div>`:''}
   ${isT?nowCard(k,plan,isOn,hm)+courseCard(1):''}
   ${importantCard(k)}
   ${planCard(k,d,plan,isOn,nowId)}
@@ -103,6 +103,8 @@ function todayView(){
   ${clsCard(k,d)}
   ${weekCard(k)}
   ${in369(k)?`<div class="card c369"><h2>✨ تکنیک ۳-۶-۹ <small>روز ${fa(day369(k))} از ۲۱</small></h2><div class="bar369"><span style="width:${Math.round(day369(k)/21*100)}%"></span></div><div class="lab" style="margin-top:12px">جمله‌ی من (زمان حال، مثبت و کوتاه)</div><input class="field" id="m369" value="${esc(sen369())}" placeholder="مثلاً: من با آرامش هر روز به هدفم نزدیک‌تر می‌شوم."><p class="note" style="margin:8px 0 0">صبح ۳ بار، عصر ۶ بار، شب ۹ بار بنویس.</p></div>`:''}
+  ${trackCard(k,d)}
+  <div class="card hero"><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chip)" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${pct>=80?'var(--m5)':pct>=50?'var(--m4)':'var(--acc)'}" stroke-width="3.4" stroke-linecap="${pct?'round':'butt'}" pathLength="100" stroke-dasharray="${Math.min(pct,100)} 100" transform="rotate(-90 18 18)"/></svg><b>${fa(pct)}٪</b></div><div><p class="quote">${esc(night?PM[i%PM.length]:AM[i%AM.length])}</p><small class="hmeta">${doneN?`✓ ${fa(doneN)} کار انجام شده`:(isT?'از یک کار کوچک شروع کن':'کاری تیک نخورده')}${isT?' · تا این ساعت':''}</small></div></div>
   ${isT&&night?'':nightBox}
 `;
   applyHidden();

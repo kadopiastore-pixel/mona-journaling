@@ -367,6 +367,7 @@ h2{justify-content:flex-start}h2 small{margin-inline-start:auto}h2 .end{margin-i
 .quickrow{display:flex;gap:8px;margin-bottom:16px}
 .quickrow button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:16px;font-size:14px;font-weight:700;padding:0 10px;white-space:nowrap}
 .quickrow button:first-child{flex:1.9 1 0;background:var(--sel);color:var(--selInk);border-color:var(--sel)}
+.quickrow.qsoft button:first-child{background:var(--card);color:inherit;border-color:var(--line)}
 .ck{position:relative}.ck::after{content:"";position:absolute;inset:-10px}
 .sc{display:flex;gap:4px;flex:none}.sc button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--soft);padding:0;font-size:14px}.sc button.on{background:var(--sel);color:var(--selInk);border-color:var(--sel);font-weight:800}
 .trk{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.trk>span{font-size:14.5px;min-width:0}

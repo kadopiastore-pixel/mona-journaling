@@ -28,7 +28,7 @@ const hitRow=(cls,e,t,d,cx)=>`<button class="card hit ${cls}" data-cx="${cx}"><s
 /* وقتی نمونه‌ی رایگان تمام شد، یادآوری‌اش سه روز در «امروز» می‌ماند و بعد می‌رود */
 const crShow=c=>{const d=docs.get('c-'+c.id);if(!crLock(c,d,crNext(c,d)))return true;const k=Object.values(d.fin).map(x=>x.k).sort().pop();return!!k&&k>=shift(today(),-3)};
 function courseCard(only){const L=crActive().filter(crShow);if(!L.length)return only?"":hitRow('sec-course','🎓','دوره‌ها و روتین‌ها','یک دوره شروع کن یا روتین خودت را بساز','tab|courses');
-  return L.map(c=>{const d=docs.get('c-'+c.id),n=crNext(c,d),x=esc(c.days[n-1].t);if(crLock(c,d,n))return hitRow('sec-course',c.emoji,`${fa(c.free)} جلسه‌ی رایگان تمام شد`,`${c.title}؛ جلسه‌ی بعد: ${x}`,'course|'+c.id);return!c.demo&&crToday(d)?hitRow('sec-course',c.emoji,'تمرین امروز تمام شد',`${unit(c)} ${fa(n)} فردا باز می‌شود: ${x}`,'course|'+c.id):hitRow('sec-course',c.emoji,x,`${c.title}، ${unit(c)} ${fa(n)} از ${fa(c.days.length)}`,`cday|${c.id}|${n}`)}).join('')}
+  return(only?L.slice(0,1):L).map(c=>{const d=docs.get('c-'+c.id),n=crNext(c,d),x=esc(c.days[n-1].t);if(crLock(c,d,n))return hitRow('sec-course',c.emoji,`${fa(c.free)} جلسه‌ی رایگان تمام شد`,`${c.title}؛ جلسه‌ی بعد: ${x}`,'course|'+c.id);return!c.demo&&crToday(d)?hitRow('sec-course',c.emoji,'تمرین امروز تمام شد',`${unit(c)} ${fa(n)} فردا باز می‌شود: ${x}`,'course|'+c.id):hitRow('sec-course',c.emoji,x,`${c.title}، ${unit(c)} ${fa(n)} از ${fa(c.days.length)}`,`cday|${c.id}|${n}`)}).join('')}
 
 /* ---------- فهرست و معرفی ---------- */
 function coursesView(){const on=new Set(crActive().map(c=>c.id)),gs=myGoals(),row=c=>{const d=docs.get('c-'+c.id),n=d?crDone(d):0,fit=c.goals.filter(g=>gs.includes(g));
