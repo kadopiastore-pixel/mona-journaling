@@ -1,6 +1,13 @@
 /* دوره‌ها: محتوای روز به روز که تمام می‌شود. هر دوره یک شیء است؛ روز یا درس/تمرین/نوشتن/کار دارد، یا فهرست tasks با ویدیو و ویس.
    پیشرفت هر دوره در سند «c-شناسه»: fin روزهای بسته‌شده (f کامل، s دو دقیقه‌ای، x ردشده)، st تیک‌های روز، w نوشته‌ها. */
 const COURSES=[{...BODY28,goals:['body','care','calm'],aud:'برای زنان'},...CATALOG];
+/* دوره‌های شخصی از فایل برنامه می‌آیند، نه از کد؛ همیشه رایگان‌اند و جای دوره‌ی خود اپ را نمی‌گیرند */
+const OWNC=COURSES.length;
+function packCourses(){COURSES.splice(OWNC);(PK.courses||[]).forEach(c=>{if(!COURSES.some(x=>x.id===c.id))COURSES.push(c)})}
+/* متن‌ها در صفحه HTML می‌شوند، پس هر چیز وارداتی اول پاک می‌شود */
+function cleanCourse(c){const s=x=>strip(S(x)),A=(x,f=s)=>(Array.isArray(x)?x:[]).map(f),two=x=>[s(x?.[0]),s(x?.[1])];if(!c||typeof c!=='object'||!/^m-[a-z0-9-]{1,30}$/.test(c.id))return null;
+  const days=A(c.days,x=>({t:s(x?.t),m:+x?.m||c.minutes&&+c.minutes||5,l:s(x?.l),p:A(x?.p),w:A(x?.w),d:s(x?.d),s:s(x?.s),h:s(x?.h)})).slice(0,120);if(!s(c.title)||!days.length||days.some(x=>!x.t||!x.l||!x.p.length))return null;
+  return{v:1,id:c.id,mine:1,title:s(c.title),emoji:s(c.emoji)||'🌿',by:s(c.by),minutes:+c.minutes||5,remind:isT(c.remind)?c.remind:'',goals:A(c.goals).filter(g=>GOALS.some(x=>x.k===g)),about:s(c.about),before:A(c.before),weeks:A(c.weeks,two),sources:A(c.sources,two).filter(x=>/^https:\/\//.test(x[1])),days}}
 const unit=c=>c.price?'جلسه':'روز',crPer=c=>c.per||7,priceOf=c=>fa(c.price)+' هزار تومان';
 /* دوره‌ی پولی: چند جلسه‌ی اول باز است؛ بقیه با buy باز می‌شود */
 const crLock=(c,d,n)=>!!c.price&&n>c.free&&!d?.buy;
@@ -12,7 +19,7 @@ const crToday=d=>Object.values(d.fin).some(x=>x.k===today()&&x.ty!=='x');
 const crOpen=(c,d,n)=>!!d&&(!!c.demo||!!d.fin[n]||(n===crNext(c,d)&&!crToday(d)&&!crLock(c,d,n)));
 const crDone=d=>Object.values(d?.fin||{}).filter(x=>x.ty!=='x').length;
 const crActive=()=>COURSES.filter(c=>{const d=docs.get('c-'+c.id);return d&&!d.stop&&crNext(c,d)});
-const courseFor=gs=>COURSES.find(c=>!c.demo&&!c.price&&gs.some(g=>c.goals.includes(g)));
+const courseFor=gs=>COURSES.find(c=>!c.demo&&!c.mine&&!c.price&&gs.some(g=>c.goals.includes(g)));
 const crMeta=c=>c.price?[`${fa(c.days.length)} جلسه در ${fa(c.weeks.length)} هفته`,`هر جلسه حدود ${fa(c.minutes)} دقیقه`,c.aud].filter(Boolean).join(' · '):[fa(c.days.length)+' روز','روزی حدود '+fa(c.minutes)+' دقیقه',c.aud].filter(Boolean).join(' · ');
 
 function startCourse(id,g){const c=crs(id),old=crDoc(id);if(old){old.stop=0;return put('c-'+id,old)}
@@ -33,8 +40,8 @@ function courseCard(only){const L=crActive().filter(crShow);if(!L.length)return 
 /* ---------- فهرست و معرفی ---------- */
 function coursesView(){const on=new Set(crActive().map(c=>c.id)),gs=myGoals(),row=c=>{const d=docs.get('c-'+c.id),n=d?crDone(d):0,fit=c.goals.filter(g=>gs.includes(g));
    return`<button class="card crow" data-cx="course|${c.id}"><span class="cic">${c.emoji}</span><div class="bt"><b>${c.title}</b><small>${crMeta(c)}</small>${d?`<span class="gbar"><i style="width:${Math.round(n/c.days.length*100)}%"></i></span><small>${d.end?'تمام شد':d.stop?'متوقف است':fa(n)+' '+unit(c)+' انجام شده'}</small>`:fit.length?`<small class="fit">مناسب هدف «${goalOf(fit[0]).l}»</small>`:''}${c.price&&!d?`<small>${fa(c.free)} جلسه رایگان، بعد ${priceOf(c)}</small>`:''}</div></button>`};
-  const A=COURSES.filter(c=>on.has(c.id)),B=COURSES.filter(c=>!on.has(c.id)&&!c.demo&&!c.price),P=COURSES.filter(c=>!on.has(c.id)&&c.price),Tr=P.filter(c=>c.trend),Pf=P.filter(c=>!c.trend&&gs.includes(c.goals[0])),T=COURSES.filter(c=>!on.has(c.id)&&c.demo),sec=(t,L)=>L.length?`<div class="sec">${t}</div>${L.map(row).join('')}`:'';
-  $('v-courses').innerHTML=`<div class="top"><h1>🎓 دوره‌ها و روتین‌ها</h1></div>${goalChips()}${sec('در حال انجام',A)}${sec('پیشنهاد برای هدف‌های تو',Pf)}${sec('دوره‌ی رایگان',B)}${sec('پرطرفدار این روزها',Tr)}${sec('دوره‌های دیگر',P.filter(c=>!Pf.includes(c)&&!c.trend))}${P.length?'<p class="note" style="margin:0 0 14px">دوره‌های پولی این نسخه آزمایشی‌اند و پولی کم نمی‌شود.</p>':''}${sec('دوره‌ی مدرس‌ها',T)}
+  const A=COURSES.filter(c=>on.has(c.id)),M=COURSES.filter(c=>!on.has(c.id)&&c.mine),B=COURSES.filter(c=>!on.has(c.id)&&!c.demo&&!c.mine&&!c.price),P=COURSES.filter(c=>!on.has(c.id)&&c.price),Tr=P.filter(c=>c.trend),Pf=P.filter(c=>!c.trend&&gs.includes(c.goals[0])),T=COURSES.filter(c=>!on.has(c.id)&&c.demo),sec=(t,L)=>L.length?`<div class="sec">${t}</div>${L.map(row).join('')}`:'';
+  $('v-courses').innerHTML=`<div class="top"><h1>🎓 دوره‌ها و روتین‌ها</h1></div>${goalChips()}${sec('در حال انجام',A)}${sec('دوره‌های خودم',M)}${sec('پیشنهاد برای هدف‌های تو',Pf)}${sec('دوره‌ی رایگان',B)}${sec('پرطرفدار این روزها',Tr)}${sec('دوره‌های دیگر',P.filter(c=>!Pf.includes(c)&&!c.trend))}${P.length?'<p class="note" style="margin:0 0 14px">دوره‌های پولی این نسخه آزمایشی‌اند و پولی کم نمی‌شود.</p>':''}${sec('دوره‌ی مدرس‌ها',T)}
   <div class="sec">روتین‌های من</div><p class="note" style="margin:0 0 10px">روتین تمام نمی‌شود؛ با چند سؤال برای خودت می‌سازی‌اش.</p>
   ${GOALS.filter(g=>ROUT[g.k]).sort((a,b)=>gs.includes(b.k)-gs.includes(a.k)).map(g=>`<button class="card crow" data-cx="rout|${g.k}"><span class="cic">${g.e}</span><div class="bt"><b>${ROUT[g.k].l}</b><small>${ROUT[g.k].d}</small></div><span class="tagx">${rtDoc().g[g.k]?'تغییر':'ساختن'}</span></button>`).join('')}
   <div class="sec">کلاسی بیرون از اپ داری؟</div><button class="card crow" data-cx="cls"><span class="cic">🎧</span><div class="bt"><b>برنامه‌ی کلاس خودم</b><small>${clsItems().length?fa(clsItems().length)+' کار، با ساعت و لینک':'ویس‌ها و تمرین‌هایش را اینجا بچین تا یادت نرود'}</small></div></button>`}
@@ -46,7 +53,7 @@ function openCourse(id){const c=crs(id);if(!c)return;if(c.price)return openPaid(
   openSheet(`<div class="wrap"><div class="top"><h1 style="margin:0">${c.emoji} ${c.title}</h1><button class="x" data-close aria-label="بستن">×</button></div><p class="note" style="margin:6px 0 14px">${crMeta(c)}</p>
    <div class="card"><p class="cp">${c.about}</p></div>${d?'':bef}<div class="card"><h2>مسیر${d?` <small>${fa(crDone(d))} روز از ${fa(c.days.length)}</small>`:''}</h2>${ways}</div>
    ${wr.length?`<details class="card acc"><summary><div class="st"><b>نوشته‌های من</b><small>${fa(wr.length)} جواب</small></div><span class="chev" aria-hidden="true"></span></summary>${wr.sort((a,b)=>a-b).map(k=>{const[q,i]=k.split('.');return`<div class="rev"><small>روز ${fa(q)}: ${esc(c.days[q-1]?.w?.[i]||'')}</small><p>${esc(d.w[k])}</p></div>`}).join('')}</details>`:''}
-   ${d?bef:''}${c.sources?`<details class="card acc"><summary><div class="st"><b>منابع بخش‌های سلامت</b></div><span class="chev" aria-hidden="true"></span></summary><ul class="cl ul">${c.sources.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></details>`:''}
+   ${d?bef:''}${c.sources?`<details class="card acc"><summary><div class="st"><b>${c.mine?'منبع':'منابع بخش‌های سلامت'}</b></div><span class="chev" aria-hidden="true"></span></summary><ul class="cl ul">${c.sources.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></details>`:''}
    ${d&&!d.stop&&n?`<button class="ghost wide" data-cx="cstop|${id}">توقف دوره</button>`:''}</div><div class="save"><div>${btn}</div></div>`)}
 
 /* ---------- معرفی و خرید آزمایشی دوره‌ی پولی ---------- */

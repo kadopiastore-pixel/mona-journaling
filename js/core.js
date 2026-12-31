@@ -35,7 +35,7 @@ let PK={},AM=AM0,PM=PM0,DEF_ROUT=[],WEEKLY=[],TARGET={},DOCS=[],CHORE=[],MONTHLY
 function loadPack(){const p=docs.get('pack')||{};PK=p;const arr=(x,d)=>Array.isArray(x)&&x.length?x:d;
   AM=arr(p.AM,AM0);PM=arr(p.PM,PM0);DEF_ROUT=arr(p.routines,BASIC_ROUT);WEEKLY=arr(p.weekly,[]);TARGET=p.target||{};DOCS=arr(p.docs,[]);CHORE=arr(p.chore,[]);MONTHLY=arr(p.monthly,[]);
   MW=p.meals||null;PLATE=p.plate||'';SPECIAL=p.special||{};M369=p.m369||null;SUPP_ALT=p.suppAlt||null;REMIND=arr(p.remind,BASIC_REMIND);WEEK0=p.week0?dateOf(p.week0):new Date(2026,10,21);
-  NEG=arr(p.neg,NEG);OTHER=arr(p.other,OTHER);
+  packCourses();NEG=arr(p.neg,NEG);OTHER=arr(p.other,OTHER);
   /* داده‌ی نسخه‌های قبلی (پیش از ۱.۱) که هنوز فایل برنامه‌اش وارد نشده */
   LEGACY=!docs.has('pack')&&!!((docs.get('settings')||{}).tplVer||(docs.get('settings')||{}).monaSeed||[...docs.keys()].some(k=>/^(d-|en-)/.test(k)))}
 
@@ -183,7 +183,7 @@ function cleanDoc(id,v){if(typeof id!=='string'||!/^[\w-]{1,80}$/.test(id)||!v||
   const days=x=>{const r={};ALLD.forEach(w=>r[w]=Array.isArray(x?.[w])?fixPlan(x[w]):[]);return r};
   if(id==='tpl'){if(!d.days||typeof d.days!=='object')return null;d.days=days(d.days);return d}
   if(id==='routines'){if(!Array.isArray(d.cats))return null;d.cats=fixRout(d.cats);return d}
-  if(id==='pack'){d.tpl=days(d.tpl);d.routines=fixRout(Array.isArray(d.routines)?d.routines:[]);d.weekly=(Array.isArray(d.weekly)?d.weekly:[]).filter(x=>Array.isArray(x)&&CAT[x[4]]).map(x=>[strip(S(x[0])),strip(S(x[1])),S(x[2]),+x[3]||1,x[4]]);Object.values(d.special||{}).forEach(x=>{if(x.love)x.love[0]=strip(S(x.love[0]));x.add=(Array.isArray(x.add)?x.add:[]).filter(a=>Array.isArray(a)&&isT(a[0])&&CAT[a[3]]);x.add.forEach(a=>a[1]=strip(S(a[1])))});['neg','other'].forEach(f=>{if(d[f])d[f]=(Array.isArray(d[f])?d[f]:[]).filter(Array.isArray).map(x=>[strip(S(x[0])),S(x[1])])});d.remind=(Array.isArray(d.remind)?d.remind:[]).filter(okItem);return d}
+  if(id==='pack'){d.tpl=days(d.tpl);d.routines=fixRout(Array.isArray(d.routines)?d.routines:[]);d.weekly=(Array.isArray(d.weekly)?d.weekly:[]).filter(x=>Array.isArray(x)&&CAT[x[4]]).map(x=>[strip(S(x[0])),strip(S(x[1])),S(x[2]),+x[3]||1,x[4]]);Object.values(d.special||{}).forEach(x=>{if(x.love)x.love[0]=strip(S(x.love[0]));x.add=(Array.isArray(x.add)?x.add:[]).filter(a=>Array.isArray(a)&&isT(a[0])&&CAT[a[3]]);x.add.forEach(a=>a[1]=strip(S(a[1])))});['neg','other'].forEach(f=>{if(d[f])d[f]=(Array.isArray(d[f])?d[f]:[]).filter(Array.isArray).map(x=>[strip(S(x[0])),S(x[1])])});d.remind=(Array.isArray(d.remind)?d.remind:[]).filter(okItem);if(d.courses)d.courses=(Array.isArray(d.courses)?d.courses:[]).map(cleanCourse).filter(Boolean);return d}
   if(id==='tplHist'){d.p=(Array.isArray(d.p)?d.p:[]).filter(x=>x&&x.until&&x.w);d.p.forEach(x=>Object.values(x.w).forEach(c=>{c.add=(c.add||[]).map(a=>strip(S(a)));c.old=fixPlan(c.old||[])}));return d}
   if(['bucket','media','shop','trash'].includes(id)){d.items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x==='object');d.items.forEach(x=>{if(id!=='trash'){x.t=S(x.t);if(x.note)x.note=S(x.note)}});return d}
   if(id.startsWith('jr-')){d.ts=+d.ts;if(!isFinite(d.ts)||!/^\d{4}-\d\d-\d\d$/.test(d.k))return null;d.kind=strip(S(d.kind));d.a=(Array.isArray(d.a)?d.a:[]).map(S);if(d.q)d.q=S(d.q);return d}
